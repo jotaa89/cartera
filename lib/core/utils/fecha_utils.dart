@@ -1,171 +1,119 @@
-import 'package:intl/intl.dart';
-import '../constants/app_constants.dart';
-
 class FechaUtils {
-  /// Verifica si una fecha es domingo
-  static bool esDomingo(DateTime fecha) {
-    return fecha.weekday == DateTime.sunday;
+  // Festivos fijos: Día, Mes
+  static const List<Map<String, int>> _festivosFijos = [
+    {'d': 1, 'm': 1}, // Año Nuevo
+    {'d': 1, 'm': 5}, // Día del Trabajo
+    {'d': 20, 'm': 7}, // Independencia
+    {'d': 7, 'm': 8}, // Batalla de Boyacá
+    {'d': 8, 'm': 12}, // Inmaculada Concepción
+    {'d': 25, 'm': 12}, // Navidad
+  ];
+
+  // Festivos que se mueven al siguiente lunes (Ley Emiliani): Día, Mes
+  static const List<Map<String, int>> _festivosEmiliani = [
+    {'d': 6, 'm': 1}, // Reyes Magos
+    {'d': 19, 'm': 3}, // San José
+    {'d': 29, 'm': 6}, // San Pedro y San Pablo
+    {'d': 15, 'm': 8}, // Asunción
+    {'d': 12, 'm': 10}, // Raza
+    {'d': 1, 'm': 11}, // Todos los Santos
+    {'d': 11, 'm': 11}, // Independencia Cartagena
+  ];
+
+  /// Calcula la fecha de vencimiento sumando días hábiles (excluye domingos y festivos)
+  static DateTime calcFechaVenc(DateTime fechaInicio, int diasPlazo) {
+    DateTime fecha = fechaInicio;
+    int diasHabiles = 0;
+
+    while (diasHabiles < diasPlazo) {
+      fecha = fecha.add(const Duration(days: 1));
+      // Si no es domingo (7) ni festivo, cuenta como día hábil
+      if (fecha.weekday != 7 && !esFestivo(fecha)) {
+        diasHabiles++;
+      }
+    }
+    return fecha;
   }
 
-  /// Verifica si una fecha es festivo dominicano
+  static int diasMora(DateTime fechaVencimiento) {
+    final hoy = DateTime.now();
+    final vencimiento = DateTime(
+        fechaVencimiento.year, fechaVencimiento.month, fechaVencimiento.day);
+    final fechaHoy = DateTime(hoy.year, hoy.month, hoy.day);
+
+    if (fechaHoy.isAfter(vencimiento)) {
+      return fechaHoy.difference(vencimiento).inDays;
+    }
+    return 0;
+  }
+
   static bool esFestivo(DateTime fecha) {
-    for (var festivo in AppConstants.festivosDominicanos) {
-      if (fecha.day == festivo['dia'] && fecha.month == festivo['mes']) {
+    // Verificar festivos fijos
+    for (var f in _festivosFijos) {
+      if (fecha.day == f['d'] && fecha.month == f['m']) return true;
+    }
+
+    // Calcular festivos del año para verificar móviles y religiosos
+    final festivosAnio = festivosColombia(fecha.year);
+    for (var f in festivosAnio) {
+      if (f.year == fecha.year &&
+          f.month == fecha.month &&
+          f.day == fecha.day) {
         return true;
       }
     }
+
     return false;
   }
 
-  /// Verifica si una fecha es día hábil (no domingo ni festivo)
-  static bool esDiaHabil(DateTime fecha) {
-    return !esDomingo(fecha) && !esFestivo(fecha);
-  }
+  static List<DateTime> festivosColombia(int anio) {
+    List<DateTime> festivos = [];
 
-  /// Calcula la fecha de vencimiento excluyendo domingos y festivos
-  /// [fechaInicio] fecha desde la que se empieza a contar
-  /// [diasHabiles] cantidad de días hábiles que dura el préstamo
-  static DateTime calcularFechaVencimiento(
-      DateTime fechaInicio, int diasHabiles) {
-    DateTime fechaActual = fechaInicio;
-    int diasContados = 0;
-
-    while (diasContados < diasHabiles) {
-      fechaActual = fechaActual.add(const Duration(days: 1));
-
-      // Solo contar si es día hábil
-      if (esDiaHabil(fechaActual)) {
-        diasContados++;
-      }
+    // 1. Fijos
+    for (var f in _festivosFijos) {
+      festivos.add(DateTime(anio, f['m']!, f['d']!));
     }
 
-    return fechaActual;
-  }
-
-  /// Calcula los días de mora desde la fecha de vencimiento
-  /// [fechaVencimiento] fecha límite de pago
-  /// Retorna 0 si no hay mora, o el número de días de mora
-  static int calcularDiasMora(DateTime fechaVencimiento) {
-    final hoy = DateTime.now();
-
-    // Si aún no ha vencido, no hay mora
-    if (hoy.isBefore(fechaVencimiento) || _esMismoDia(hoy, fechaVencimiento)) {
-      return 0;
+    // 2. Emiliani (se mueven al lunes siguiente)
+    for (var f in _festivosEmiliani) {
+      festivos.add(_moverALunes(DateTime(anio, f['m']!, f['d']!)));
     }
 
-    // Contar solo días hábiles de mora
-    int diasMora = 0;
-    DateTime fechaActual = fechaVencimiento.add(const Duration(days: 1));
+    // 3. Religiosos (basados en Pascua)
+    final pascua = _calcularPascua(anio);
+    festivos.add(pascua.subtract(const Duration(days: 3))); // Jueves Santo
+    festivos.add(pascua.subtract(const Duration(days: 2))); // Viernes Santo
+    festivos.add(
+        _moverALunes(pascua.add(const Duration(days: 43)))); // Ascensión (+43)
+    festivos.add(_moverALunes(
+        pascua.add(const Duration(days: 64)))); // Corpus Christi (+64)
+    festivos.add(_moverALunes(
+        pascua.add(const Duration(days: 71)))); // Sagrado Corazón (+71)
 
-    while (fechaActual.isBefore(hoy) || _esMismoDia(fechaActual, hoy)) {
-      if (esDiaHabil(fechaActual)) {
-        diasMora++;
-      }
-      fechaActual = fechaActual.add(const Duration(days: 1));
-    }
-
-    return diasMora;
+    return festivos;
   }
 
-  /// Verifica si dos fechas son el mismo día
-  static bool _esMismoDia(DateTime fecha1, DateTime fecha2) {
-    return fecha1.year == fecha2.year &&
-        fecha1.month == fecha2.month &&
-        fecha1.day == fecha2.day;
+  static DateTime _moverALunes(DateTime fecha) {
+    if (fecha.weekday == 1) return fecha; // Ya es lunes
+    // Mueve al siguiente lunes
+    return fecha.add(Duration(days: 8 - fecha.weekday));
   }
 
-  /// Formatea una fecha a string según el formato de la app
-  static String formatearFecha(DateTime fecha) {
-    return DateFormat(AppConstants.formatoFecha).format(fecha);
-  }
-
-  /// Formatea una fecha con hora
-  static String formatearFechaHora(DateTime fecha) {
-    return DateFormat(AppConstants.formatoFechaHora).format(fecha);
-  }
-
-  /// Parsea un string a DateTime
-  static DateTime? parsearFecha(String fechaStr) {
-    try {
-      return DateFormat(AppConstants.formatoFecha).parse(fechaStr);
-    } catch (e) {
-      return null;
-    }
-  }
-
-  /// Obtiene el nombre del día de la semana en español
-  static String obtenerNombreDia(DateTime fecha) {
-    const dias = [
-      'Lunes',
-      'Martes',
-      'Miércoles',
-      'Jueves',
-      'Viernes',
-      'Sábado',
-      'Domingo'
-    ];
-    return dias[fecha.weekday - 1];
-  }
-
-  /// Obtiene el nombre del mes en español
-  static String obtenerNombreMes(DateTime fecha) {
-    const meses = [
-      'Enero',
-      'Febrero',
-      'Marzo',
-      'Abril',
-      'Mayo',
-      'Junio',
-      'Julio',
-      'Agosto',
-      'Septiembre',
-      'Octubre',
-      'Noviembre',
-      'Diciembre'
-    ];
-    return meses[fecha.month - 1];
-  }
-
-  /// Formatea una fecha de forma legible: "Lunes, 15 de Enero de 2024"
-  static String formatearFechaCompleta(DateTime fecha) {
-    return '${obtenerNombreDia(fecha)}, ${fecha.day} de ${obtenerNombreMes(fecha)} de ${fecha.year}';
-  }
-
-  /// Obtiene el número de días entre dos fechas (solo días hábiles)
-  static int diasHabilesEntre(DateTime fechaInicio, DateTime fechaFin) {
-    int dias = 0;
-    DateTime fechaActual = fechaInicio;
-
-    while (
-        fechaActual.isBefore(fechaFin) || _esMismoDia(fechaActual, fechaFin)) {
-      if (esDiaHabil(fechaActual)) {
-        dias++;
-      }
-      fechaActual = fechaActual.add(const Duration(days: 1));
-    }
-
-    return dias;
-  }
-
-  /// Verifica si una fecha es hoy
-  static bool esHoy(DateTime fecha) {
-    final hoy = DateTime.now();
-    return _esMismoDia(fecha, hoy);
-  }
-
-  /// Verifica si una fecha fue ayer
-  static bool esAyer(DateTime fecha) {
-    final ayer = DateTime.now().subtract(const Duration(days: 1));
-    return _esMismoDia(fecha, ayer);
-  }
-
-  /// Obtiene el inicio del día (00:00:00)
-  static DateTime inicioDia(DateTime fecha) {
-    return DateTime(fecha.year, fecha.month, fecha.day);
-  }
-
-  /// Obtiene el fin del día (23:59:59)
-  static DateTime finDia(DateTime fecha) {
-    return DateTime(fecha.year, fecha.month, fecha.day, 23, 59, 59);
+  static DateTime _calcularPascua(int anio) {
+    final a = anio % 19;
+    final b = anio ~/ 100;
+    final c = anio % 100;
+    final d = b ~/ 4;
+    final e = b % 4;
+    final f = (b + 8) ~/ 25;
+    final g = (b - f + 1) ~/ 3;
+    final h = (19 * a + b - d - g + 15) % 30;
+    final i = c ~/ 4;
+    final k = c % 4;
+    final l = (32 + 2 * e + 2 * i - h - k) % 7;
+    final m = (a + 11 * h + 22 * l) ~/ 451;
+    final month = (h + l - 7 * m + 114) ~/ 31;
+    final day = ((h + l - 7 * m + 114) % 31) + 1;
+    return DateTime(anio, month, day);
   }
 }

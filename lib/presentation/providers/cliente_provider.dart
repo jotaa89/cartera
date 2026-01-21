@@ -1,141 +1,112 @@
+// c:/Users/jemr1/Documents/carteras/lib/providers/cliente_provider.dart
+import 'package:carteras/data/models/cliente.dart';
+import 'package:carteras/data/repositories/cliente_repository.dart';
 import 'package:flutter/foundation.dart';
-import '../../data/models/cliente_model.dart';
-import '../../data/repositories/cliente_repository_impl.dart';
 
-class ClienteProvider extends ChangeNotifier {
-  final ClienteRepositoryImpl _clienteRepo = ClienteRepositoryImpl();
+class ClienteProvider with ChangeNotifier {
+  final ClienteRepository _clienteRepository = ClienteRepository();
 
-  List<ClienteModel> _clientes = [];
-  ClienteModel? _clienteSeleccionado;
+  List<Cliente> _clientes = [];
+  List<Cliente> _filteredClientes = [];
+  List<Cliente> get clientes => _filteredClientes;
+
+  Cliente? _selectedCliente;
+  Cliente? get selectedCliente => _selectedCliente;
+
   bool _isLoading = false;
-  String? _error;
-
-  List<ClienteModel> get clientes => _clientes;
-  ClienteModel? get clienteSeleccionado => _clienteSeleccionado;
   bool get isLoading => _isLoading;
+
+  String? _error;
   String? get error => _error;
 
-  // Cargar clientes por cobrador
-  Future<void> cargarClientesPorCobrador(int cobradorId) async {
+  // Asumimos que el cobradorId se obtiene del AuthProvider
+  Future<void> loadClientesPorCobrador(String cobradorId) async {
     _isLoading = true;
     _error = null;
     notifyListeners();
-
     try {
-      _clientes = await _clienteRepo.obtenerClientesPorCobrador(cobradorId);
-      _isLoading = false;
-      notifyListeners();
+      _clientes = await _clienteRepository.getClientesByCobradorId(cobradorId);
+      _filteredClientes =
+          _clientes; // Inicialmente, la lista filtrada es igual a la completa
     } catch (e) {
-      _error = 'Error al cargar clientes: $e';
+      _error = "Error al cargar los clientes: $e";
+    } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
 
-  // Buscar clientes
-  Future<void> buscarClientes(String query, {int? cobradorId}) async {
-    _isLoading = true;
-    _error = null;
-    notifyListeners();
-
+  Future<void> crear(Cliente cliente, String cobradorId) async {
+    // Corrected line
     try {
-      _clientes =
-          await _clienteRepo.buscarClientes(query, cobradorId: cobradorId);
-      _isLoading = false;
-      notifyListeners();
+      await _clienteRepository.crear(cliente);
+      await loadClientesPorCobrador(cobradorId);
     } catch (e) {
-      _error = 'Error al buscar clientes: $e';
-      _isLoading = false;
-      notifyListeners();
+      _error = "Error al guardar el cliente: $e";
+      notifyListeners(); // Corrected line
     }
   }
 
-  // Crear cliente
-  Future<ClienteModel?> crearCliente(ClienteModel cliente) async {
-    _isLoading = true;
-    _error = null;
-    notifyListeners();
-
+  Future<void> actualizar(Cliente cliente) async {
     try {
-      final nuevoCliente = await _clienteRepo.crearCliente(cliente);
-      _clientes.insert(0, nuevoCliente);
-      _isLoading = false;
-      notifyListeners();
-      return nuevoCliente;
-    } catch (e) {
-      _error = 'Error al crear cliente: $e';
-      _isLoading = false;
-      notifyListeners();
-      return null;
-    }
-  }
-
-  // Actualizar cliente
-  Future<bool> actualizarCliente(ClienteModel cliente) async {
-    _isLoading = true;
-    _error = null;
-    notifyListeners();
-
-    try {
-      await _clienteRepo.actualizarCliente(cliente);
-
-      final index = _clientes.indexWhere((c) => c.id == cliente.id);
-      if (index != -1) {
-        _clientes[index] = cliente;
+      await _clienteRepository.actualizar(cliente);
+      if (cliente.cobradorId.isNotEmpty) {
+        await loadClientesPorCobrador(cliente.cobradorId);
       }
-
-      _isLoading = false;
-      notifyListeners();
-      return true;
     } catch (e) {
-      _error = 'Error al actualizar cliente: $e';
-      _isLoading = false;
+      _error = "Error al actualizar el cliente: $e";
       notifyListeners();
-      return false;
+    }
+  }
+  // Agregar dentro de la clase ClienteProvider
+
+  Future<void> transferirCliente(
+      String clienteId, String nuevoCobradorId) async {
+    try {
+      // 1. Llamar al repositorio para ejecutar la transferencia en BD
+      // Asegúrate de que tu repositorio también tenga este método implementado
+      await _clienteRepository.transferirCliente(clienteId, nuevoCobradorId);
+
+      // 2. Actualizar la UI
+      notifyListeners();
+    } catch (e) {
+      // Propagar el error para que el Dialog lo capture y detenga el spinner
+      rethrow;
     }
   }
 
-  // Seleccionar cliente
-  void seleccionarCliente(ClienteModel cliente) {
-    _clienteSeleccionado = cliente;
-    notifyListeners();
-  }
-
-  // Cargar cliente por ID
-  Future<void> cargarClientePorId(int clienteId) async {
+  Future<void> loadClienteById(String id) async {
     _isLoading = true;
-    _error = null;
     notifyListeners();
+    _selectedCliente = await _clienteRepository.getClienteById(id);
+    _isLoading = false;
+    notifyListeners();
+  }
 
-    try {
-      _clienteSeleccionado = await _clienteRepo.obtenerClientePorId(clienteId);
-      _isLoading = false;
-      notifyListeners();
-    } catch (e) {
-      _error = 'Error al cargar cliente: $e';
-      _isLoading = false;
-      notifyListeners();
+  void filterClientes(String query) {
+    if (query.isEmpty) {
+      _filteredClientes = _clientes;
+    } else {
+      _filteredClientes = _clientes
+          .where((cliente) =>
+              cliente.nombre.toLowerCase().contains(query.toLowerCase()) ||
+              cliente.cedula.contains(query))
+          .toList();
     }
-  }
-
-  // Limpiar selección
-  void limpiarSeleccion() {
-    _clienteSeleccionado = null;
     notifyListeners();
   }
 
-  // Limpiar error
-  void clearError() {
-    _error = null;
+  Future<void> loadClientes() async {
+    _isLoading = true;
     notifyListeners();
-  }
-
-  // Obtener sectores únicos
-  Future<List<String>> obtenerSectores(int cobradorId) async {
     try {
-      return await _clienteRepo.obtenerSectoresUnicos(cobradorId);
+      _clientes = await _clienteRepository.getAllClientes();
+      _filteredClientes = _clientes;
     } catch (e) {
-      return [];
+      _error = "Error al cargar clientes: $e";
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 }

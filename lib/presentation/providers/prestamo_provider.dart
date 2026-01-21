@@ -1,172 +1,143 @@
+// c:\Users\jemr1\Documents\carteras\lib\presentation\providers\prestamo_provider.dart
+import 'package:carteras/data/models/prestamo.dart';
+import 'package:carteras/data/repositories/prestamo_repository.dart';
+import 'package:carteras/data/repositories/pago_repository.dart';
 import 'package:flutter/foundation.dart';
-import '../../data/models/prestamo_model.dart';
-import '../../data/repositories/prestamo_repository_impl.dart';
 
-class PrestamoProvider extends ChangeNotifier {
-  final PrestamoRepositoryImpl _prestamoRepo = PrestamoRepositoryImpl();
+class PrestamoProvider with ChangeNotifier {
+  final PrestamoRepository _prestamoRepository = PrestamoRepository();
 
-  List<PrestamoModel> _prestamos = [];
-  PrestamoModel? _prestamoSeleccionado;
+  List<Prestamo> _prestamos = [];
+  List<Prestamo> get prestamos => _prestamos;
+
+  String? _cobradorId;
+
+  Prestamo? _selectedPrestamo;
+  Prestamo? get selectedPrestamo => _selectedPrestamo;
+
   bool _isLoading = false;
-  String? _error;
-
-  List<PrestamoModel> get prestamos => _prestamos;
-  PrestamoModel? get prestamoSeleccionado => _prestamoSeleccionado;
   bool get isLoading => _isLoading;
+
+  String? _error;
   String? get error => _error;
 
-  // Cargar préstamos activos por cobrador
-  Future<void> cargarPrestamosActivos(int cobradorId) async {
+  Future<void> loadPrestamosDelDia(
+      String cobradorId, DateTime fecha, String filtro) async {
+    _cobradorId = cobradorId;
     _isLoading = true;
     _error = null;
+    _prestamos = []; // Limpiar lista anterior para evitar confusión visual
     notifyListeners();
-
     try {
-      _prestamos =
-          await _prestamoRepo.obtenerPrestamosActivosPorCobrador(cobradorId);
-      _isLoading = false;
-      notifyListeners();
-    } catch (e) {
-      _error = 'Error al cargar préstamos: $e';
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  // Cargar préstamos por cliente
-  Future<void> cargarPrestamosPorCliente(int clienteId) async {
-    _isLoading = true;
-    _error = null;
-    notifyListeners();
-
-    try {
-      _prestamos = await _prestamoRepo.obtenerPrestamosPorCliente(clienteId);
-      _isLoading = false;
-      notifyListeners();
-    } catch (e) {
-      _error = 'Error al cargar préstamos: $e';
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  // Crear préstamo
-  Future<PrestamoModel?> crearPrestamo(PrestamoModel prestamo) async {
-    _isLoading = true;
-    _error = null;
-    notifyListeners();
-
-    try {
-      final nuevoPrestamo = await _prestamoRepo.crearPrestamo(prestamo);
-      _prestamos.insert(0, nuevoPrestamo);
-      _isLoading = false;
-      notifyListeners();
-      return nuevoPrestamo;
-    } catch (e) {
-      _error = 'Error al crear préstamo: $e';
-      _isLoading = false;
-      notifyListeners();
-      return null;
-    }
-  }
-
-  // Renovar préstamo
-  Future<Map<String, dynamic>?> renovarPrestamo(
-    int prestamoOriginalId,
-    double abonoRealizado,
-    PrestamoModel nuevoPrestamo,
-  ) async {
-    _isLoading = true;
-    _error = null;
-    notifyListeners();
-
-    try {
-      final resultado = await _prestamoRepo.renovarPrestamo(
-        prestamoOriginalId,
-        abonoRealizado,
-        nuevoPrestamo,
+      _prestamos = await _prestamoRepository.listarDelDia(
+        cobradorId,
+        fecha,
+        filtro,
       );
-
-      // Actualizar la lista local
-      final index = _prestamos.indexWhere((p) => p.id == prestamoOriginalId);
-      if (index != -1) {
-        _prestamos[index] = _prestamos[index].copyWith(estado: 'RENOVADO');
-      }
-
-      _isLoading = false;
-      notifyListeners();
-      return resultado;
     } catch (e) {
-      _error = 'Error al renovar préstamo: $e';
+      _error = "Error al cargar los préstamos del día: $e";
+      _prestamos = [];
+    } finally {
       _isLoading = false;
       notifyListeners();
-      return null;
     }
   }
 
-  // Seleccionar préstamo
-  void seleccionarPrestamo(PrestamoModel prestamo) {
-    _prestamoSeleccionado = prestamo;
+  Future<void> loadPrestamoById(String id) async {
+    _isLoading = true;
+    notifyListeners();
+    _selectedPrestamo = await _prestamoRepository.getPrestamoById(id);
+    _isLoading = false;
     notifyListeners();
   }
 
-  // Cargar préstamo por ID
-  Future<void> cargarPrestamoPorId(int prestamoId) async {
+  Future<void> loadPrestamosByCliente(String clienteId) async {
+    _isLoading = true;
+    _error = null;
+    // No notificar al inicio para no parpadear en la pantalla de detalle
+    try {
+      _prestamos = await _prestamoRepository.getPrestamosByClienteId(clienteId);
+    } catch (e) {
+      _error = "Error al cargar los préstamos del cliente: $e";
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> crear(Prestamo prestamo) async {
+    await _prestamoRepository.crear(prestamo);
+    // Nota: La recarga de la lista se suele hacer en la pantalla o mediante un stream,
+    // pero si se requiere aquí, necesitaríamos el cobradorId.
+  }
+
+  Future<bool> registrarPago(
+      String prestamoId, double monto, double moraExtra, String? notas) async {
     _isLoading = true;
     _error = null;
     notifyListeners();
 
     try {
-      _prestamoSeleccionado =
-          await _prestamoRepo.obtenerPrestamoPorId(prestamoId);
-      _isLoading = false;
-      notifyListeners();
-    } catch (e) {
-      _error = 'Error al cargar préstamo: $e';
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
+      final pagoRepo = PagoRepository();
+      await pagoRepo.registrar(prestamoId, monto, moraExtra, notas);
 
-  // Actualizar saldo
-  Future<bool> actualizarSaldo(int prestamoId, double nuevoSaldo) async {
-    try {
-      await _prestamoRepo.actualizarSaldo(prestamoId, nuevoSaldo);
-
-      // Actualizar en la lista local
-      final index = _prestamos.indexWhere((p) => p.id == prestamoId);
-      if (index != -1) {
-        _prestamos[index] =
-            _prestamos[index].copyWith(saldoPendiente: nuevoSaldo);
+      // On success, optimistically update the UI and refresh data from source.
+      if (_selectedPrestamo != null) {
+        _selectedPrestamo!.saldoPendiente -= (monto + moraExtra);
+        if (_selectedPrestamo!.saldoPendiente <= 0) {
+          _selectedPrestamo!.estado = EstadoPrestamo.completado;
+        }
+        // Refresh the lists and the selected item to get the definitive state
+        if (_cobradorId != null) {
+          await refreshPrestamosList(_cobradorId!, DateTime.now(), '');
+        } else {
+          await loadPrestamoById(prestamoId);
+        }
       }
-
-      notifyListeners();
-      return true;
+      return true; // Indicate success
     } catch (e) {
-      _error = 'Error al actualizar saldo: $e';
+      _error = "Error al registrar el pago: $e";
+      return false; // Indicate failure
+    } finally {
+      _isLoading = false;
       notifyListeners();
-      return false;
     }
   }
 
-  // Limpiar selección
-  void limpiarSeleccion() {
-    _prestamoSeleccionado = null;
-    notifyListeners();
-  }
-
-  // Limpiar error
-  void clearError() {
+  Future<bool> renovarPrestamo(
+      Prestamo prestamoOriginal, Prestamo nuevoPrestamo, double abono) async {
+    _isLoading = true;
     _error = null;
     notifyListeners();
+
+    try {
+      await _prestamoRepository.renovarPrestamo(
+          prestamoOriginal, abono, nuevoPrestamo);
+
+      if (_selectedPrestamo != null) {
+        _selectedPrestamo!.estado = EstadoPrestamo.renovado;
+        if (_cobradorId != null) {
+          await refreshPrestamosList(_cobradorId!, DateTime.now(), '');
+        }
+      }
+      return true; // Indicate success
+    } catch (e) {
+      _error = "Error al renovar el préstamo: $e";
+      return false; // Indicate failure
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
-  // Obtener estadísticas
-  Future<Map<String, dynamic>> obtenerEstadisticas(int cobradorId) async {
-    try {
-      return await _prestamoRepo.obtenerEstadisticas(cobradorId);
-    } catch (e) {
-      return {};
+  Future<void> refreshPrestamosList(
+      String cobradorId, DateTime fecha, String filtro) async {
+    await loadPrestamosDelDia(cobradorId, fecha, filtro);
+    if (_selectedPrestamo != null) {
+      // Recarga también el préstamo seleccionado para actualizar su estado en la pantalla de detalle,
+      // si es necesario, solo si el ID sigue siendo el mismo (para evitar errores si el préstamo fue renovado)
+
+      await loadPrestamoById(_selectedPrestamo!.id);
     }
   }
 }

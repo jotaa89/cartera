@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "268280968936",
+    "project_id": "carteras-8d4aa",
+    "storage_bucket": "carteras-8d4aa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:268280968936:android:8dd4a92d0ddef23b35fb5d",
+        "android_client_info": {
+          "package_name": "com.example.carteras"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB79j5SQKzstKAcCdhMa1fLYvdmoU9LbKg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

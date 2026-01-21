@@ -1,0 +1,44 @@
+DOCUMENTO DE REFERENCIA #3: CATÁLOGO DE ARCHIVOS - PARTE 2
+
+Este es un documento de referencia permanente. NO lo modifiques sin autorización explícita.
+
+# OBJETIVO
+Documentar detalladamente cada archivo del proyecto (segunda mitad según criterio definido abajo).
+
+# CRITERIO DE DIVISIÓN
+Este documento cubre: [DEFINE TU CRITERIO, por ejemplo:]
+- Opción A: Archivos de las carpetas /src/services, /src/utils, /src/hooks, /src/types
+- Opción B: Archivos relacionados con lógica de negocio, servicios y utilidades
+- Opción C: Archivos cuyo nombre empiece de N-Z
+
+# FORMATO POR ARCHIVO
+
+[USAR EL MISMO FORMATO DEL PROMPT 2]
+
+## 📄 nombre-del-archivo.ext
+**Ubicación**: `/ruta/completa/al/archivo.ext`
+**Propósito**: [Descripción breve]
+
+### Exportaciones principales:
+[...]
+
+### Importaciones críticas:
+[...]
+
+### Métodos/Funciones detalladas:
+[...]
+
+### Tipos/Interfaces definidas:
+[...]
+
+### Notas especiales:
+[...]
+
+---
+
+[REPETIR PARA CADA ARCHIVO EN ESTA SECCIÓN]
+
+---
+
+REGISTRO DE ACTUALIZACIONES:
+- [Fecha]: [Cambio realizado]

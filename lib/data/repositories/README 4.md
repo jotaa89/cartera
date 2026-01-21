@@ -1,0 +1,2 @@
+- FIX: `addSortByInternal` -> `sortByNombre` en `ClienteRepository`.
+- FIX: Eliminadas extensiones `sortByName` redundantes/incorrectas de `Cliente`.

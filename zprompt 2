@@ -1,0 +1,55 @@
+DOCUMENTO DE REFERENCIA #2: CATÁLOGO DE ARCHIVOS - PARTE 1
+
+Este es un documento de referencia permanente. NO lo modifiques sin autorización explícita.
+
+# OBJETIVO
+Documentar detalladamente cada archivo del proyecto (primera mitad según criterio definido abajo).
+
+# CRITERIO DE DIVISIÓN
+Este documento cubre: [DEFINE TU CRITERIO, por ejemplo:]
+- Opción A: Archivos de las carpetas /src/components, /src/pages, /src/layouts
+- Opción B: Archivos relacionados con UI y presentación
+- Opción C: Archivos cuyo nombre empiece de A-M
+
+# FORMATO POR ARCHIVO
+
+## 📄 nombre-del-archivo.ext
+**Ubicación**: `/ruta/completa/al/archivo.ext`
+**Propósito**: [Descripción breve de qué hace este archivo]
+
+### Exportaciones principales:
+- `nombreFunción(param1: tipo, param2: tipo): tipoRetorno` - Descripción
+- `nombreClase` - Descripción
+- `nombreConstante: tipo` - Descripción
+
+### Importaciones críticas:
+- `import X from 'Y'` - Para qué se usa
+
+### Métodos/Funciones detalladas:
+1. **nombreMétodo()**
+   - Parámetros: `param1: tipo, param2?: tipo`
+   - Retorna: `tipo`
+   - Descripción: [qué hace]
+   - Dependencias: [qué otros archivos/funciones usa]
+
+2. **nombreMétodo2()**
+   - [mismo formato]
+
+### Tipos/Interfaces definidas:
+```typescript
+interface NombreInterface {
+  propiedad: tipo;
+}
+```
+
+### Notas especiales:
+- [Cualquier peculiaridad, efecto secundario, o consideración importante]
+
+---
+
+[REPETIR FORMATO PARA CADA ARCHIVO EN ESTA SECCIÓN]
+
+---
+
+REGISTRO DE ACTUALIZACIONES:
+- [Fecha]: [Cambio realizado]

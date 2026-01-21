@@ -1,0 +1,49 @@
+DOCUMENTO DE REFERENCIA #1: ARQUITECTURA Y ESTRUCTURA DEL PROYECTO
+
+Este es un documento de referencia permanente. NO lo modifiques sin autorización explícita.
+
+# OBJETIVO
+Mantener un mapa actualizado de la arquitectura, jerarquía de carpetas y organización general del proyecto.
+
+# CONTENIDO REQUERIDO
+
+## 1. JERARQUÍA DE CARPETAS
+/raíz
+├── /carpeta1
+│   ├── /subcarpeta1
+│   └── archivo.ext
+├── /carpeta2
+└── archivo-raíz.ext
+
+## 2. ARQUITECTURA GENERAL
+- Patrón de diseño utilizado (MVC, MVVM, etc.)
+- Stack tecnológico (frameworks, librerías principales)
+- Flujo de datos principal
+- Puntos de entrada de la aplicación
+
+## 3. CONVENCIONES DEL PROYECTO
+- Nomenclatura de archivos
+- Estructura de componentes/módulos
+- Gestión de estado
+- Manejo de rutas/navegación
+
+## 4. DEPENDENCIAS CRÍTICAS
+- Librerías externas principales
+- Versiones importantes
+- Integraciones de terceros
+
+## 5. ÍNDICE DE ARCHIVOS POR CATEGORÍA
+Agrupa los archivos por tipo/función:
+- **Configuración**: [lista de archivos]
+- **Componentes UI**: [lista de archivos]
+- **Lógica de negocio**: [lista de archivos]
+- **Servicios/API**: [lista de archivos]
+- **Utilidades**: [lista de archivos]
+- **Tipos/Interfaces**: [lista de archivos]
+- **Estilos**: [lista de archivos]
+
+---
+
+INSTRUCCIONES DE ACTUALIZACIÓN:
+- Este documento debe actualizarse solo cuando se agreguen/eliminen carpetas o archivos
+- Cuando modifiques este documento, indica la fecha y el cambio realizado al final
