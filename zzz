@@ -1,0 +1,605 @@
+REFACTORIZACIÓN CONTROLADA - SOLO 3 ARCHIVOS PROBLEMÁTICOS
+═══════════════════════════════════════════════════════════════════════
+
+OBJETIVO:
+Refactorizar ÚNICAMENTE los archivos que tienen errores de compilación para
+que usen Provider (NO Riverpod) y se integren perfectamente con el código
+existente sin romper nada.
+
+CONTEXTO CRÍTICO:
+- El proyecto USA Provider (package:provider) para manejo de estado
+- El proyecto NO USA Riverpod (ni flutter_riverpod)
+- Hay 3 archivos con errores que necesitan refactorización TOTAL
+- El resto del código FUNCIONA y NO debe tocarse
+
+═══════════════════════════════════════════════════════════════════════
+
+ARCHIVOS A REFACTORIZAR (SOLO ESTOS 3):
+
+1. **cobros_dia_screen.dart** (11 errores)
+   - Eliminar referencias a flutter_riverpod
+   - Reemplazar ConsumerWidget por StatelessWidget o StatefulWidget
+   - Usar Provider en lugar de Riverpod
+
+2. **cobros_provider.dart** (3 errores)
+   - Eliminar referencias a Riverpod
+   - Implementar como ChangeNotifier (para Provider)
+   - Mantener la misma funcionalidad
+
+3. **dashboard_screen.dart** (8 errores)
+   - Eliminar referencias a flutter_riverpod
+   - Reemplazar ConsumerWidget por StatelessWidget o StatefulWidget
+   - Usar Provider en lugar de Riverpod
+
+ARCHIVOS QUE NO DEBEN TOCARSE:
+- Todos los demás archivos del proyecto
+- Modelos existentes (Cliente, Prestamo, Pago)
+- Repositorios existentes
+- Servicios existentes (IsarService, etc.)
+
+═══════════════════════════════════════════════════════════════════════
+
+REGLAS ESTRICTAS DE REFACTORIZACIÓN:
+
+1. **DEPENDENCIA A USAR:**
+```yaml
+   provider: ^6.0.0  # ✅ USAR ESTO
+   # NO usar: flutter_riverpod, riverpod, hooks_riverpod
+```
+
+2. **IMPORTS PERMITIDOS:**
+```dart
+   // ✅ PERMITIDO
+   import 'package:provider/provider.dart';
+   import 'package:flutter/material.dart';
+   
+   // ❌ PROHIBIDO
+   import 'package:flutter_riverpod/flutter_riverpod.dart';
+   import 'package:riverpod/riverpod.dart';
+```
+
+3. **WIDGETS A USAR:**
+```dart
+   // ✅ USAR
+   class MiWidget extends StatelessWidget { ... }
+   class MiWidget extends StatefulWidget { ... }
+   
+   // ❌ NO USAR
+   class MiWidget extends ConsumerWidget { ... }
+   class MiWidget extends ConsumerStatefulWidget { ... }
+   class MiWidget extends HookWidget { ... }
+```
+
+4. **MANEJO DE ESTADO:**
+```dart
+   // ✅ USAR - Provider
+   final miProvider = Provider.of<MiProvider>(context);
+   final miProvider = context.read<MiProvider>();
+   final miProvider = context.watch<MiProvider>();
+   
+   // ❌ NO USAR - Riverpod
+   final miProvider = ref.watch(miProviderProvider);
+   final miProvider = ref.read(miProviderProvider);
+```
+
+5. **PROVIDERS (ChangeNotifier):**
+```dart
+   // ✅ ESTRUCTURA CORRECTA
+   class MiProvider extends ChangeNotifier {
+     // Estado privado
+     List<Cliente> _clientes = [];
+     
+     // Getter público
+     List<Cliente> get clientes => _clientes;
+     
+     // Métodos que modifican estado
+     Future<void> cargarClientes() async {
+       _clientes = await obtenerClientes();
+       notifyListeners(); // ✅ Notificar cambios
+     }
+   }
+```
+
+═══════════════════════════════════════════════════════════════════════
+
+FUNCIONALIDAD REQUERIDA:
+
+**1. cobros_dia_screen.dart**
+
+PROPÓSITO:
+Pantalla que muestra clientes con saldo pendiente, filtrados por estado.
+
+REQUISITOS:
+- Mostrar lista de clientes (usar modelo ClienteConSaldo)
+- 4 filtros: Todos, Deben Hoy, En Mora, Pendientes
+- Obtener datos desde CobrosDiaProvider
+- Al tocar un cliente, navegar a detalle
+
+ESTRUCTURA ESPERADA:
+```dart
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:carteras/providers/cobros_dia_provider.dart';
+import 'package:carteras/data/models/cliente_con_saldo.dart';
+
+class CobrosDiaScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => CobrosDiaProvider()..cargarClientes(),
+      child: _CobrosDiaContent(),
+    );
+  }
+}
+
+class _CobrosDiaContent extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<CobrosDiaProvider>();
+    
+    return Scaffold(
+      appBar: AppBar(title: Text('Cobros del Día')),
+      body: Column(
+        children: [
+          // Filtros (Todos, Deben Hoy, En Mora, Pendientes)
+          _buildFiltros(context),
+          // Lista de clientes
+          Expanded(
+            child: provider.isLoading
+              ? CircularProgressIndicator()
+              : ListView.builder(
+                  itemCount: provider.clientesFiltrados.length,
+                  itemBuilder: (ctx, i) => _buildClienteItem(
+                    context,
+                    provider.clientesFiltrados[i],
+                  ),
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+  
+  Widget _buildFiltros(BuildContext context) {
+    final provider = context.watch<CobrosDiaProvider>();
+    return Row(
+      children: [
+        _FilterChip('Todos', 'todos', provider),
+        _FilterChip('Deben Hoy', 'deben_hoy', provider),
+        _FilterChip('En Mora', 'en_mora', provider),
+        _FilterChip('Pendientes', 'pendientes', provider),
+      ],
+    );
+  }
+  
+  Widget _buildClienteItem(BuildContext context, ClienteConSaldo cliente) {
+    return ListTile(
+      leading: CircleAvatar(
+        backgroundColor: cliente.estaMora ? Colors.red : Colors.green,
+        child: Icon(Icons.person),
+      ),
+      title: Text(cliente.nombre),
+      subtitle: Text('CC: ${cliente.cedula}'),
+      trailing: Text('\$${cliente.saldoTotal}'),
+      onTap: () {
+        // Navegar a detalle del cliente
+      },
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  final String label;
+  final String filtro;
+  final CobrosDiaProvider provider;
+  
+  _FilterChip(this.label, this.filtro, this.provider);
+  
+  @override
+  Widget build(BuildContext context) {
+    final isSelected = provider.filtroActual == filtro;
+    return Padding(
+      padding: EdgeInsets.all(4),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: isSelected,
+        onSelected: (_) => provider.cambiarFiltro(filtro),
+      ),
+    );
+  }
+}
+```
+
+---
+
+**2. cobros_dia_provider.dart**
+
+PROPÓSITO:
+Provider que maneja la lógica de obtener clientes con saldo pendiente.
+
+REQUISITOS:
+- Obtener clientes desde Firebase/Isar
+- Calcular saldo total por cliente
+- Aplicar filtros (todos, deben_hoy, en_mora, pendientes)
+- Notificar cambios a la UI
+
+ESTRUCTURA ESPERADA:
+```dart
+import 'package:flutter/foundation.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:carteras/data/models/cliente_con_saldo.dart';
+
+class CobrosDiaProvider extends ChangeNotifier {
+  List<ClienteConSaldo> _clientes = [];
+  String _filtroActual = 'todos';
+  bool _isLoading = false;
+  
+  List<ClienteConSaldo> get clientes => _clientes;
+  String get filtroActual => _filtroActual;
+  bool get isLoading => _isLoading;
+  
+  List<ClienteConSaldo> get clientesFiltrados {
+    final hoy = DateTime.now();
+    final inicioHoy = DateTime(hoy.year, hoy.month, hoy.day);
+    final finHoy = inicioHoy.add(Duration(days: 1));
+    
+    switch (_filtroActual) {
+      case 'deben_hoy':
+        return _clientes.where((c) => 
+          c.fechaVencimiento.isAfter(inicioHoy) &&
+          c.fechaVencimiento.isBefore(finHoy)
+        ).toList();
+      case 'en_mora':
+        return _clientes.where((c) => 
+          c.fechaVencimiento.isBefore(inicioHoy)
+        ).toList();
+      case 'pendientes':
+        return _clientes.where((c) => 
+          c.fechaVencimiento.isAfter(finHoy)
+        ).toList();
+      default:
+        return _clientes;
+    }
+  }
+  
+  void cambiarFiltro(String nuevoFiltro) {
+    _filtroActual = nuevoFiltro;
+    notifyListeners();
+  }
+  
+  Future<void> cargarClientes() async {
+    _isLoading = true;
+    notifyListeners();
+    
+    try {
+      // Obtener usuario actual
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) return;
+      
+      // Verificar si es admin
+      final userDoc = await FirebaseFirestore.instance
+        .collection('usuarios')
+        .doc(user.uid)
+        .get();
+      
+      final esAdmin = userDoc.data()?['rol'] == 'admin';
+      final cobradorId = userDoc.data()?['cobradorId'];
+      
+      // Obtener préstamos activos
+      Query query = FirebaseFirestore.instance
+        .collection('prestamos')
+        .where('estado', isEqualTo: 'activo')
+        .where('saldoPendiente', isGreaterThan: 0);
+      
+      if (!esAdmin && cobradorId != null) {
+        query = query.where('cobradorId', isEqualTo: cobradorId);
+      }
+      
+      final prestamos = await query.get();
+      
+      // Agrupar por cliente
+      Map<String, ClienteConSaldo> clientesMap = {};
+      
+      for (var doc in prestamos.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final clienteId = data['clienteId'];
+        final saldoPendiente = (data['saldoPendiente'] ?? 0.0).toDouble();
+        final fechaVenc = (data['fechaVencimiento'] as Timestamp).toDate();
+        
+        if (clientesMap.containsKey(clienteId)) {
+          clientesMap[clienteId]!.saldoTotal += saldoPendiente;
+          if (fechaVenc.isBefore(clientesMap[clienteId]!.fechaVencimiento)) {
+            clientesMap[clienteId]!.fechaVencimiento = fechaVenc;
+          }
+        } else {
+          final clienteDoc = await FirebaseFirestore.instance
+            .collection('clientes')
+            .doc(clienteId)
+            .get();
+          
+          if (clienteDoc.exists) {
+            final clienteData = clienteDoc.data()!;
+            clientesMap[clienteId] = ClienteConSaldo(
+              id: clienteId,
+              nombre: clienteData['nombre'] ?? '',
+              cedula: clienteData['cedula'] ?? '',
+              telefono: clienteData['telefono'] ?? '',
+              saldoTotal: saldoPendiente,
+              fechaVencimiento: fechaVenc,
+            );
+          }
+        }
+      }
+      
+      _clientes = clientesMap.values.toList();
+      _clientes.sort((a, b) => a.fechaVencimiento.compareTo(b.fechaVencimiento));
+      
+    } catch (e) {
+      print('Error cargando clientes: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+}
+```
+
+---
+
+**3. dashboard_screen.dart**
+
+PROPÓSITO:
+Pantalla principal que muestra métricas globales.
+
+REQUISITOS:
+- Mostrar "Dinero en la Calle" (suma de saldos pendientes)
+- Mostrar "Recaudo Diario" (suma de pagos hoy)
+- Mostrar "Recaudo Mensual" (suma de pagos del mes)
+- Obtener datos desde DashboardProvider
+- Actualizar al abrir la pantalla
+
+ESTRUCTURA ESPERADA:
+```dart
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:carteras/providers/dashboard_provider.dart';
+import 'package:intl/intl.dart';
+
+class DashboardScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return ChangeNotifierProvider(
+      create: (_) => DashboardProvider()..cargarMetricas(),
+      child: _DashboardContent(),
+    );
+  }
+}
+
+class _DashboardContent extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<DashboardProvider>();
+    
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Dashboard Global'),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.refresh),
+            onPressed: () => provider.cargarMetricas(),
+          ),
+        ],
+      ),
+      body: provider.isLoading
+        ? Center(child: CircularProgressIndicator())
+        : SingleChildScrollView(
+            padding: EdgeInsets.all(16),
+            child: Column(
+              children: [
+                _MetricCard(
+                  icon: Icons.attach_money,
+                  title: 'Dinero en la Calle',
+                  value: provider.dineroEnCalle,
+                  subtitle: 'Total saldo pendiente (Global)',
+                  color: Colors.blue,
+                ),
+                SizedBox(height: 16),
+                _MetricCard(
+                  icon: Icons.calendar_today,
+                  title: 'Recaudo Diario',
+                  value: provider.recaudoDiario,
+                  subtitle: 'Cobrado hoy en todas las rutas',
+                  color: Colors.green,
+                ),
+                SizedBox(height: 16),
+                _MetricCard(
+                  icon: Icons.calendar_month,
+                  title: 'Recaudo Mensual',
+                  value: provider.recaudoMensual,
+                  subtitle: 'Acumulado del mes en curso',
+                  color: Colors.purple,
+                ),
+              ],
+            ),
+          ),
+    );
+  }
+}
+
+class _MetricCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final double value;
+  final String subtitle;
+  final Color color;
+  
+  _MetricCard({
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.subtitle,
+    required this.color,
+  });
+  
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: EdgeInsets.all(16),
+        child: Row(
+          children: [
+            CircleAvatar(
+              backgroundColor: color,
+              radius: 30,
+              child: Icon(icon, color: Colors.white, size: 30),
+            ),
+            SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: TextStyle(fontWeight: FontWeight.bold)),
+                  SizedBox(height: 8),
+                  Text(
+                    '\$${NumberFormat('#,###').format(value)}',
+                    style: TextStyle(fontSize: 24, color: color, fontWeight: FontWeight.bold),
+                  ),
+                  SizedBox(height: 4),
+                  Text(subtitle, style: TextStyle(fontSize: 12, color: Colors.grey)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+```
+
+Y crear también: **lib/providers/dashboard_provider.dart**
+```dart
+import 'package:flutter/foundation.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+class DashboardProvider extends ChangeNotifier {
+  double _dineroEnCalle = 0;
+  double _recaudoDiario = 0;
+  double _recaudoMensual = 0;
+  bool _isLoading = false;
+  
+  double get dineroEnCalle => _dineroEnCalle;
+  double get recaudoDiario => _recaudoDiario;
+  double get recaudoMensual => _recaudoMensual;
+  bool get isLoading => _isLoading;
+  
+  Future<void> cargarMetricas() async {
+    _isLoading = true;
+    notifyListeners();
+    
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) return;
+      
+      final userDoc = await FirebaseFirestore.instance
+        .collection('usuarios')
+        .doc(user.uid)
+        .get();
+      
+      final esAdmin = userDoc.data()?['rol'] == 'admin';
+      final cobradorId = userDoc.data()?['cobradorId'];
+      
+      // 1. Dinero en la Calle
+      Query prestamosQuery = FirebaseFirestore.instance
+        .collection('prestamos')
+        .where('estado', isEqualTo: 'activo');
+      
+      if (!esAdmin && cobradorId != null) {
+        prestamosQuery = prestamosQuery.where('cobradorId', isEqualTo: cobradorId);
+      }
+      
+      final prestamos = await prestamosQuery.get();
+      _dineroEnCalle = 0;
+      for (var doc in prestamos.docs) {
+        _dineroEnCalle += ((doc.data()['saldoPendiente'] ?? 0.0) as num).toDouble();
+      }
+      
+      // 2. Recaudo Diario
+      final hoy = DateTime.now();
+      final inicioHoy = DateTime(hoy.year, hoy.month, hoy.day);
+      final finHoy = inicioHoy.add(Duration(days: 1));
+      
+      Query pagosHoyQuery = FirebaseFirestore.instance
+        .collection('pagos')
+        .where('fechaPago', isGreaterThanOrEqualTo: Timestamp.fromDate(inicioHoy))
+        .where('fechaPago', isLessThan: Timestamp.fromDate(finHoy));
+      
+      if (!esAdmin && cobradorId != null) {
+        pagosHoyQuery = pagosHoyQuery.where('cobradorId', isEqualTo: cobradorId);
+      }
+      
+      final pagosHoy = await pagosHoyQuery.get();
+      _recaudoDiario = 0;
+      for (var doc in pagosHoy.docs) {
+        _recaudoDiario += ((doc.data()['monto'] ?? 0.0) as num).toDouble();
+      }
+      
+      // 3. Recaudo Mensual
+      final inicioMes = DateTime(hoy.year, hoy.month, 1);
+      final finMes = DateTime(hoy.year, hoy.month + 1, 1);
+      
+      Query pagosMesQuery = FirebaseFirestore.instance
+        .collection('pagos')
+        .where('fechaPago', isGreaterThanOrEqualTo: Timestamp.fromDate(inicioMes))
+        .where('fechaPago', isLessThan: Timestamp.fromDate(finMes));
+      
+      if (!esAdmin && cobradorId != null) {
+        pagosMesQuery = pagosMesQuery.where('cobradorId', isEqualTo: cobradorId);
+      }
+      
+      final pagosMes = await pagosMesQuery.get();
+      _recaudoMensual = 0;
+      for (var doc in pagosMes.docs) {
+        _recaudoMensual += ((doc.data()['monto'] ?? 0.0) as num).toDouble();
+      }
+      
+    } catch (e) {
+      print('Error cargando métricas: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+}
+```
+
+═══════════════════════════════════════════════════════════════════════
+
+ENTREGABLES:
+
+1. ✅ Código completo de cobros_dia_screen.dart (refactorizado con Provider)
+2. ✅ Código completo de cobros_dia_provider.dart (ChangeNotifier)
+3. ✅ Código completo de dashboard_screen.dart (refactorizado con Provider)
+4. ✅ Código completo de dashboard_provider.dart (ChangeNotifier)
+5. ✅ Verificación de que NO hay imports de Riverpod
+6. ✅ Confirmación de que se integra con el código existente
+
+NO ENTREGUES:
+❌ Cambios en otros archivos
+❌ Migración del resto del proyecto a Riverpod
+❌ Modificaciones a modelos existentes
+
+═══════════════════════════════════════════════════════════════════════
+
+VERIFICACIÓN FINAL:
+
+Después de aplicar los cambios, verificar que:
+□ No hay errores de compilación
+□ No hay imports de flutter_riverpod en ningún lado
+□ Los 3 archivos funcionan correctamente
+□ El resto del proyecto sigue funcionando igual
+□ Las pantallas se integran con la navegación existente
+
+POR FAVOR, ENTREGA EL CÓDIGO COMPLETO Y LISTO PARA COPIAR/PEGAR DE LOS 4 ARCHIVOS.

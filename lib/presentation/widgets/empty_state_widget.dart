@@ -1,21 +1,18 @@
 import 'package:flutter/material.dart';
 
 class EmptyStateWidget extends StatelessWidget {
-  final String mensaje;
+  final String message;
   final IconData icon;
-  final String? submensaje;
-  final VoidCallback? onAction;
-  final String? message;
   final String? actionText;
+  final VoidCallback? onAction;
 
   const EmptyStateWidget({
     super.key,
-    this.mensaje = '',
-    this.icon = Icons.inbox,
-    this.submensaje,
-    this.onAction,
-    this.message,
+    required this.message,
+    required this.icon,
     this.actionText,
+    this.onAction,
+    required String mensaje,
   });
 
   @override
@@ -26,31 +23,23 @@ class EmptyStateWidget extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 80, color: Colors.grey.shade300),
+            Icon(
+              icon,
+              size: 80,
+              color: Colors.grey.shade300,
+            ),
             const SizedBox(height: 16),
             Text(
-              mensaje.isNotEmpty ? mensaje : (message ?? ''),
+              message,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 18,
-                fontWeight: FontWeight.bold,
                 color: Colors.grey.shade600,
+                fontWeight: FontWeight.w500,
               ),
             ),
-            if (submensaje != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                submensaje!,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.grey.shade500,
-                ),
-              ),
-            ],
-            if (onAction != null &&
-                actionText != null &&
-                actionText!.isNotEmpty) ...[
-              const SizedBox(height: 16),
+            if (actionText != null && onAction != null) ...[
+              const SizedBox(height: 24),
               ElevatedButton(
                 onPressed: onAction,
                 child: Text(actionText!),

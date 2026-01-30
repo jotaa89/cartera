@@ -34,6 +34,9 @@ class Prestamo {
   late DateTime fechaInicio;
 
   @Index()
+  DateTime fechaPrestamo = DateTime.now();
+
+  @Index()
   late DateTime fechaVencimiento;
 
   late int diasPlazo;
@@ -62,7 +65,7 @@ class Prestamo {
   @Backlink(to: 'prestamoOriginal')
   final renovacion = IsarLink<Renovacion>();
 
-  late DateTime fechaCreacion;
+  DateTime fechaCreacion = DateTime.now();
   DateTime? ultimaActualizacion;
 
   Prestamo();
@@ -75,6 +78,7 @@ class Prestamo {
       'tasaInteres': tasaInteres,
       'cuotaDiaria': cuotaDiaria,
       'fechaInicio': fechaInicio.toIso8601String(),
+      'fechaPrestamo': fechaPrestamo.toIso8601String(),
       'fechaVencimiento': fechaVencimiento.toIso8601String(),
       'diasPlazo': diasPlazo,
       'saldoPendiente': saldoPendiente,
@@ -89,6 +93,13 @@ class Prestamo {
 
   factory Prestamo.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
+
+    DateTime parseFecha(dynamic value) {
+      if (value is Timestamp) return value.toDate();
+      if (value is String) return DateTime.tryParse(value) ?? DateTime.now();
+      return DateTime.now();
+    }
+
     return Prestamo()
       ..id = doc.id
       ..codigo = data['codigo'] ?? ''
@@ -98,10 +109,9 @@ class Prestamo {
           orElse: () => TipoPrestamo.diario)
       ..tasaInteres = (data['tasaInteres'] as num).toDouble()
       ..cuotaDiaria = (data['cuotaDiaria'] as num).toDouble()
-      ..fechaInicio =
-          DateTime.tryParse(data['fechaInicio'] ?? '') ?? DateTime.now()
-      ..fechaVencimiento =
-          DateTime.tryParse(data['fechaVencimiento'] ?? '') ?? DateTime.now()
+      ..fechaInicio = parseFecha(data['fechaInicio'])
+      ..fechaPrestamo = parseFecha(data['fechaPrestamo'])
+      ..fechaVencimiento = parseFecha(data['fechaVencimiento'])
       ..diasPlazo = data['diasPlazo'] as int
       ..saldoPendiente = (data['saldoPendiente'] as num).toDouble()
       ..estado = EstadoPrestamo.values.firstWhere(
@@ -110,8 +120,8 @@ class Prestamo {
       ..prestamoPadreId = data['prestamoPadreId']
       ..clienteId = data['clienteId'] ?? ''
       ..cobradorId = data['cobradorId'] ?? ''
-      ..fechaCreacion =
-          DateTime.tryParse(data['fechaCreacion'] ?? '') ?? DateTime.now()
-      ..ultimaActualizacion = DateTime.now();
+      ..fechaCreacion = parseFecha(data['fechaCreacion'])
+      ..ultimaActualizacion =
+          (data['ultimaActualizacion'] as Timestamp?)?.toDate();
   }
 }

@@ -99,6 +99,7 @@ class _ClientesScreenState extends State<ClientesScreen> {
                         actionText: 'Crear Nuevo Cliente',
                         onAction: () => Navigator.pushNamed(
                             context, AppRoutes.crearCliente),
+                        mensaje: '',
                       )
                     : ListView.builder(
                         itemCount: clientes.length,

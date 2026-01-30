@@ -88,6 +88,7 @@ class ExcelService {
     sheet.cell(CellIndex.indexByString("C3")).value = TextCellValue("Teléfono");
     sheet.cell(CellIndex.indexByString("D3")).value =
         TextCellValue("Dirección");
+    sheet.cell(CellIndex.indexByString("E3")).value = TextCellValue("Barrio");
 
     // Llenar los datos
     for (var i = 0; i < clientes.length; i++) {
@@ -105,6 +106,8 @@ class ExcelService {
           TextCellValue(cliente.telefono);
       sheet.cell(CellIndex.indexByString("D${i + 4}")).value =
           TextCellValue(cliente.direccion);
+      sheet.cell(CellIndex.indexByString("E${i + 4}")).value =
+          TextCellValue(cliente.barrio);
     }
 
     // Autoajustar el ancho de las columnas
@@ -112,6 +115,7 @@ class ExcelService {
     sheet.setColumnAutoFit(1);
     sheet.setColumnAutoFit(2);
     sheet.setColumnAutoFit(3);
+    sheet.setColumnAutoFit(4);
 
     // Guardar el archivo
     final dir = await getApplicationDocumentsDirectory();

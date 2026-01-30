@@ -1,0 +1,365 @@
+
+MEJORA INTEGRAL - PANTALLA "COBROS DEL DÍA" Y DASHBOARD GLOBAL
+═══════════════════════════════════════════════════════════════════════
+
+CONTEXTO:
+Actualmente la pantalla "Cobros del Día" muestra "No hay préstamos para este filtro"
+y el Dashboard muestra $0 en todas las métricas.
+
+OBJETIVO:
+Rediseñar estas dos pantallas para que trabajen con CLIENTES (no préstamos)
+y calculen correctamente los saldos pendientes.
+
+═══════════════════════════════════════════════════════════════════════
+
+PARTE 1: PANTALLA "COBROS DEL DÍA" - NUEVA LÓGICA
+
+REQUISITO:
+Mostrar una lista de CLIENTES que tienen saldo pendiente > 0
+
+INFORMACIÓN A MOSTRAR POR CADA CLIENTE:
+- Nombre del cliente
+- Saldo pendiente total (suma de todos sus préstamos activos)
+- Indicador visual si está en mora o al día
+
+FILTROS (los botones ya existen):
+1. "Todos" → Mostrar TODOS los clientes con saldo > 0
+2. "Deben Hoy" → Clientes cuya fecha de vencimiento sea HOY
+3. "En Mora" → Clientes con fecha de vencimiento < HOY (atrasados)
+4. "Pendientes" → Clientes con fecha de vencimiento > HOY (al día)
+
+ESTRUCTURA DE DATOS:
+
+Modelo Cliente (ya existe):
+- nombre
+- cedula
+- telefono
+- direccion
+- barrio
+- (otros campos...)
+
+Modelo Préstamo (ya existe):
+- clienteId
+- capital
+- totalPagar
+- saldoPendiente (campo que indica cuánto falta por pagar)
+- fechaVencimiento
+- estado (activo/pagado/vencido)
+- cobradorId
+
+LÓGICA DE CONSULTA:
+
+Para cada cliente, necesitas:
+1. Obtener TODOS sus préstamos activos (estado == 'activo')
+2. Sumar el saldoPendiente de todos esos préstamos
+3. Si la suma > 0, incluir al cliente en la lista
+4. Aplicar el filtro seleccionado según la fecha de vencimiento
+
+PSEUDOCÓDIGO:
+```dart
+Future<List<ClienteConSaldo>> obtenerClientesConSaldo({
+  String? filtro, // 'todos', 'deben_hoy', 'en_mora', 'pendientes'
+  bool esAdmin = false,
+  String? cobradorId,
+}) async {
+  // 1. Obtener préstamos activos
+  Query query = firestore.collection('prestamos')
+    .where('estado', isEqualTo: 'activo')
+    .where('saldoPendiente', isGreaterThan: 0);
+  
+  // 2. Si NO es admin, filtrar por cobrador
+  if (!esAdmin && cobradorId != null) {
+    query = query.where('cobradorId', isEqualTo: cobradorId);
+  }
+  
+  final prestamos = await query.get();
+  
+  // 3. Agrupar préstamos por clienteId y sumar saldos
+  Map<String, ClienteConSaldo> clientesMap = {};
+  
+  for (var doc in prestamos.docs) {
+    final data = doc.data() as Map<String, dynamic>;
+    final clienteId = data['clienteId'];
+    final saldoPendiente = data['saldoPendiente'] ?? 0.0;
+    final fechaVencimiento = (data['fechaVencimiento'] as Timestamp).toDate();
+    
+    if (clientesMap.containsKey(clienteId)) {
+      // Cliente ya existe, sumar saldo
+      clientesMap[clienteId]!.saldoTotal += saldoPendiente;
+      // Actualizar fecha de vencimiento si esta es más reciente
+      if (fechaVencimiento.isBefore(clientesMap[clienteId]!.fechaVencimiento)) {
+        clientesMap[clienteId]!.fechaVencimiento = fechaVencimiento;
+      }
+    } else {
+      // Obtener datos del cliente
+      final clienteDoc = await firestore.collection('clientes').doc(clienteId).get();
+      if (clienteDoc.exists) {
+        clientesMap[clienteId] = ClienteConSaldo(
+          id: clienteId,
+          nombre: clienteDoc['nombre'],
+          cedula: clienteDoc['cedula'],
+          telefono: clienteDoc['telefono'],
+          saldoTotal: saldoPendiente,
+          fechaVencimiento: fechaVencimiento,
+        );
+      }
+    }
+  }
+  
+  // 4. Aplicar filtro de fecha
+  final hoy = DateTime.now();
+  final inicioHoy = DateTime(hoy.year, hoy.month, hoy.day);
+  final finHoy = inicioHoy.add(Duration(days: 1));
+  
+  List<ClienteConSaldo> resultado = clientesMap.values.toList();
+  
+  if (filtro == 'deben_hoy') {
+    resultado = resultado.where((c) => 
+      c.fechaVencimiento.isAfter(inicioHoy) && 
+      c.fechaVencimiento.isBefore(finHoy)
+    ).toList();
+  } else if (filtro == 'en_mora') {
+    resultado = resultado.where((c) => 
+      c.fechaVencimiento.isBefore(inicioHoy)
+    ).toList();
+  } else if (filtro == 'pendientes') {
+    resultado = resultado.where((c) => 
+      c.fechaVencimiento.isAfter(finHoy)
+    ).toList();
+  }
+  
+  // 5. Ordenar por fecha de vencimiento (más urgentes primero)
+  resultado.sort((a, b) => a.fechaVencimiento.compareTo(b.fechaVencimiento));
+  
+  return resultado;
+}
+```
+
+MODELO AUXILIAR REQUERIDO:
+```dart
+class ClienteConSaldo {
+  final String id;
+  final String nombre;
+  final String cedula;
+  final String telefono;
+  double saldoTotal;
+  DateTime fechaVencimiento;
+  
+  ClienteConSaldo({
+    required this.id,
+    required this.nombre,
+    required this.cedula,
+    required this.telefono,
+    required this.saldoTotal,
+    required this.fechaVencimiento,
+  });
+  
+  bool get estaMora {
+    final hoy = DateTime.now();
+    return fechaVencimiento.isBefore(DateTime(hoy.year, hoy.month, hoy.day));
+  }
+  
+  bool get debeHoy {
+    final hoy = DateTime.now();
+    final inicioHoy = DateTime(hoy.year, hoy.month, hoy.day);
+    final finHoy = inicioHoy.add(Duration(days: 1));
+    return fechaVencimiento.isAfter(inicioHoy) && fechaVencimiento.isBefore(finHoy);
+  }
+}
+```
+
+UI ESPERADA:
+```dart
+ListView.builder(
+  itemCount: clientes.length,
+  itemBuilder: (context, index) {
+    final cliente = clientes[index];
+    return ListTile(
+      leading: CircleAvatar(
+        backgroundColor: cliente.estaMora ? Colors.red : Colors.green,
+        child: Icon(
+          cliente.estaMora ? Icons.warning : Icons.check,
+          color: Colors.white,
+        ),
+      ),
+      title: Text(cliente.nombre),
+      subtitle: Text('CC: ${cliente.cedula} • Tel: ${cliente.telefono}'),
+      trailing: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Text(
+            '\$${NumberFormat('#,###').format(cliente.saldoTotal)}',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: cliente.estaMora ? Colors.red : Colors.black,
+            ),
+          ),
+          Text(
+            DateFormat('dd/MM/yyyy').format(cliente.fechaVencimiento),
+            style: TextStyle(fontSize: 12, color: Colors.grey),
+          ),
+        ],
+      ),
+      onTap: () {
+        // Navegar a detalle del cliente
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ClienteDetalleScreen(clienteId: cliente.id),
+          ),
+        );
+      },
+    );
+  },
+)
+```
+
+═══════════════════════════════════════════════════════════════════════
+
+PARTE 2: DASHBOARD GLOBAL - CÁLCULO CORRECTO DE MÉTRICAS
+
+REQUISITO:
+Mostrar métricas reales calculadas desde Firebase/Isar
+
+MÉTRICAS A CALCULAR:
+
+1. **Dinero en la Calle** (Total saldo pendiente)
+   - Suma de `saldoPendiente` de TODOS los préstamos activos
+   - Si es admin: todos los préstamos
+   - Si es cobrador: solo sus préstamos
+
+2. **Recaudo Diario** (Total cobrado HOY)
+   - Suma de `monto` de todos los pagos donde fechaPago == HOY
+   - Si es admin: todos los pagos
+   - Si es cobrador: solo sus pagos
+
+3. **Recaudo Mensual** (Total cobrado ESTE MES)
+   - Suma de `monto` de todos los pagos donde fechaPago está en el mes actual
+   - Si es admin: todos los pagos
+   - Si es cobrador: solo sus pagos
+
+CÓDIGO PARA EL DASHBOARD:
+```dart
+class DashboardMetrics {
+  final double dineroEnCalle;
+  final double recaudoDiario;
+  final double recaudoMensual;
+  
+  DashboardMetrics({
+    required this.dineroEnCalle,
+    required this.recaudoDiario,
+    required this.recaudoMensual,
+  });
+}
+
+Future<DashboardMetrics> calcularMetricas({
+  required bool esAdmin,
+  String? cobradorId,
+}) async {
+  // 1. Dinero en la Calle
+  Query prestamosQuery = firestore.collection('prestamos')
+    .where('estado', isEqualTo: 'activo');
+  
+  if (!esAdmin && cobradorId != null) {
+    prestamosQuery = prestamosQuery.where('cobradorId', isEqualTo: cobradorId);
+  }
+  
+  final prestamos = await prestamosQuery.get();
+  double dineroEnCalle = 0;
+  for (var doc in prestamos.docs) {
+    dineroEnCalle += (doc.data()['saldoPendiente'] ?? 0.0);
+  }
+  
+  // 2. Recaudo Diario
+  final hoy = DateTime.now();
+  final inicioHoy = DateTime(hoy.year, hoy.month, hoy.day);
+  final finHoy = inicioHoy.add(Duration(days: 1));
+  
+  Query pagosHoyQuery = firestore.collection('pagos')
+    .where('fechaPago', isGreaterThanOrEqualTo: Timestamp.fromDate(inicioHoy))
+    .where('fechaPago', isLessThan: Timestamp.fromDate(finHoy));
+  
+  if (!esAdmin && cobradorId != null) {
+    pagosHoyQuery = pagosHoyQuery.where('cobradorId', isEqualTo: cobradorId);
+  }
+  
+  final pagosHoy = await pagosHoyQuery.get();
+  double recaudoDiario = 0;
+  for (var doc in pagosHoy.docs) {
+    recaudoDiario += (doc.data()['monto'] ?? 0.0);
+  }
+  
+  // 3. Recaudo Mensual
+  final inicioMes = DateTime(hoy.year, hoy.month, 1);
+  final finMes = DateTime(hoy.year, hoy.month + 1, 1);
+  
+  Query pagosMesQuery = firestore.collection('pagos')
+    .where('fechaPago', isGreaterThanOrEqualTo: Timestamp.fromDate(inicioMes))
+    .where('fechaPago', isLessThan: Timestamp.fromDate(finMes));
+  
+  if (!esAdmin && cobradorId != null) {
+    pagosMesQuery = pagosMesQuery.where('cobradorId', isEqualTo: cobradorId);
+  }
+  
+  final pagosMes = await pagosMesQuery.get();
+  double recaudoMensual = 0;
+  for (var doc in pagosMes.docs) {
+    recaudoMensual += (doc.data()['monto'] ?? 0.0);
+  }
+  
+  return DashboardMetrics(
+    dineroEnCalle: dineroEnCalle,
+    recaudoDiario: recaudoDiario,
+    recaudoMensual: recaudoMensual,
+  );
+}
+```
+
+═══════════════════════════════════════════════════════════════════════
+
+INSTRUCCIONES CRÍTICAS:
+
+⚠️ NO REFACTORICES OTROS ARCHIVOS
+⚠️ NO CAMBIES LOS MODELOS EXISTENTES
+⚠️ SOLO MODIFICA LA LÓGICA DE CONSULTA EN:
+   - Pantalla "Cobros del Día"
+   - Pantalla "Dashboard Global"
+
+═══════════════════════════════════════════════════════════════════════
+
+ENTREGABLES:
+
+1. ✅ Ubicación exacta del archivo "Cobros del Día" (probablemente cobros_dia_screen.dart)
+2. ✅ Código completo de la función obtenerClientesConSaldo()
+3. ✅ Código del modelo ClienteConSaldo
+4. ✅ Código del Widget de UI para mostrar la lista
+5. ✅ Ubicación exacta del archivo Dashboard
+6. ✅ Código completo de la función calcularMetricas()
+7. ✅ Código para actualizar los widgets del Dashboard
+
+NO ENTREGUES:
+❌ Archivos completos (solo los fragmentos específicos)
+❌ Cambios en modelos Cliente o Préstamo
+❌ Refactorizaciones de otros módulos
+
+═══════════════════════════════════════════════════════════════════════
+
+VERIFICACIÓN FINAL:
+
+Después de aplicar los cambios:
+
+PANTALLA "COBROS DEL DÍA":
+□ Muestra lista de clientes (no préstamos)
+□ Cada cliente muestra su saldo total pendiente
+□ Los filtros funcionan correctamente
+□ Se puede hacer tap en un cliente para ver detalles
+
+DASHBOARD:
+□ "Dinero en la Calle" muestra valor > $0
+□ "Recaudo Diario" muestra valor correcto (o $0 si no hay pagos hoy)
+□ "Recaudo Mensual" muestra valor correcto
+□ Admin ve datos globales, cobrador ve solo sus datos
+
+POR FAVOR, SÉ ESPECÍFICO Y PROPORCIONA CÓDIGO LISTO PARA COPIAR/PEGAR.

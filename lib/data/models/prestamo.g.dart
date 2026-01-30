@@ -63,39 +63,44 @@ const PrestamoSchema = CollectionSchema(
       name: r'fechaInicio',
       type: IsarType.dateTime,
     ),
-    r'fechaVencimiento': PropertySchema(
+    r'fechaPrestamo': PropertySchema(
       id: 9,
+      name: r'fechaPrestamo',
+      type: IsarType.dateTime,
+    ),
+    r'fechaVencimiento': PropertySchema(
+      id: 10,
       name: r'fechaVencimiento',
       type: IsarType.dateTime,
     ),
     r'id': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'id',
       type: IsarType.string,
     ),
     r'prestamoPadreId': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'prestamoPadreId',
       type: IsarType.string,
     ),
     r'saldoPendiente': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'saldoPendiente',
       type: IsarType.double,
     ),
     r'tasaInteres': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'tasaInteres',
       type: IsarType.double,
     ),
     r'tipoPrestamo': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'tipoPrestamo',
       type: IsarType.string,
       enumMap: _PrestamotipoPrestamoEnumValueMap,
     ),
     r'ultimaActualizacion': PropertySchema(
-      id: 15,
+      id: 16,
       name: r'ultimaActualizacion',
       type: IsarType.dateTime,
     )
@@ -140,6 +145,19 @@ const PrestamoSchema = CollectionSchema(
       properties: [
         IndexPropertySchema(
           name: r'fechaInicio',
+          type: IndexType.value,
+          caseSensitive: false,
+        )
+      ],
+    ),
+    r'fechaPrestamo': IndexSchema(
+      id: 5659624929976488533,
+      name: r'fechaPrestamo',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'fechaPrestamo',
           type: IndexType.value,
           caseSensitive: false,
         )
@@ -269,13 +287,14 @@ void _prestamoSerialize(
   writer.writeString(offsets[6], object.estado.name);
   writer.writeDateTime(offsets[7], object.fechaCreacion);
   writer.writeDateTime(offsets[8], object.fechaInicio);
-  writer.writeDateTime(offsets[9], object.fechaVencimiento);
-  writer.writeString(offsets[10], object.id);
-  writer.writeString(offsets[11], object.prestamoPadreId);
-  writer.writeDouble(offsets[12], object.saldoPendiente);
-  writer.writeDouble(offsets[13], object.tasaInteres);
-  writer.writeString(offsets[14], object.tipoPrestamo.name);
-  writer.writeDateTime(offsets[15], object.ultimaActualizacion);
+  writer.writeDateTime(offsets[9], object.fechaPrestamo);
+  writer.writeDateTime(offsets[10], object.fechaVencimiento);
+  writer.writeString(offsets[11], object.id);
+  writer.writeString(offsets[12], object.prestamoPadreId);
+  writer.writeDouble(offsets[13], object.saldoPendiente);
+  writer.writeDouble(offsets[14], object.tasaInteres);
+  writer.writeString(offsets[15], object.tipoPrestamo.name);
+  writer.writeDateTime(offsets[16], object.ultimaActualizacion);
 }
 
 Prestamo _prestamoDeserialize(
@@ -296,15 +315,16 @@ Prestamo _prestamoDeserialize(
           EstadoPrestamo.activo;
   object.fechaCreacion = reader.readDateTime(offsets[7]);
   object.fechaInicio = reader.readDateTime(offsets[8]);
-  object.fechaVencimiento = reader.readDateTime(offsets[9]);
-  object.id = reader.readString(offsets[10]);
-  object.prestamoPadreId = reader.readStringOrNull(offsets[11]);
-  object.saldoPendiente = reader.readDouble(offsets[12]);
-  object.tasaInteres = reader.readDouble(offsets[13]);
+  object.fechaPrestamo = reader.readDateTime(offsets[9]);
+  object.fechaVencimiento = reader.readDateTime(offsets[10]);
+  object.id = reader.readString(offsets[11]);
+  object.prestamoPadreId = reader.readStringOrNull(offsets[12]);
+  object.saldoPendiente = reader.readDouble(offsets[13]);
+  object.tasaInteres = reader.readDouble(offsets[14]);
   object.tipoPrestamo =
-      _PrestamotipoPrestamoValueEnumMap[reader.readStringOrNull(offsets[14])] ??
+      _PrestamotipoPrestamoValueEnumMap[reader.readStringOrNull(offsets[15])] ??
           TipoPrestamo.diario;
-  object.ultimaActualizacion = reader.readDateTimeOrNull(offsets[15]);
+  object.ultimaActualizacion = reader.readDateTimeOrNull(offsets[16]);
   return object;
 }
 
@@ -337,18 +357,20 @@ P _prestamoDeserializeProp<P>(
     case 9:
       return (reader.readDateTime(offset)) as P;
     case 10:
-      return (reader.readString(offset)) as P;
+      return (reader.readDateTime(offset)) as P;
     case 11:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readString(offset)) as P;
     case 12:
-      return (reader.readDouble(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 13:
       return (reader.readDouble(offset)) as P;
     case 14:
+      return (reader.readDouble(offset)) as P;
+    case 15:
       return (_PrestamotipoPrestamoValueEnumMap[
               reader.readStringOrNull(offset)] ??
           TipoPrestamo.diario) as P;
-    case 15:
+    case 16:
       return (reader.readDateTimeOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -511,6 +533,14 @@ extension PrestamoQueryWhereSort on QueryBuilder<Prestamo, Prestamo, QWhere> {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         const IndexWhereClause.any(indexName: r'fechaInicio'),
+      );
+    });
+  }
+
+  QueryBuilder<Prestamo, Prestamo, QAfterWhere> anyFechaPrestamo() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        const IndexWhereClause.any(indexName: r'fechaPrestamo'),
       );
     });
   }
@@ -765,6 +795,96 @@ extension PrestamoQueryWhere on QueryBuilder<Prestamo, Prestamo, QWhereClause> {
         lower: [lowerFechaInicio],
         includeLower: includeLower,
         upper: [upperFechaInicio],
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Prestamo, Prestamo, QAfterWhereClause> fechaPrestamoEqualTo(
+      DateTime fechaPrestamo) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'fechaPrestamo',
+        value: [fechaPrestamo],
+      ));
+    });
+  }
+
+  QueryBuilder<Prestamo, Prestamo, QAfterWhereClause> fechaPrestamoNotEqualTo(
+      DateTime fechaPrestamo) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'fechaPrestamo',
+              lower: [],
+              upper: [fechaPrestamo],
+              includeUpper: false,
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'fechaPrestamo',
+              lower: [fechaPrestamo],
+              includeLower: false,
+              upper: [],
+            ));
+      } else {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'fechaPrestamo',
+              lower: [fechaPrestamo],
+              includeLower: false,
+              upper: [],
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'fechaPrestamo',
+              lower: [],
+              upper: [fechaPrestamo],
+              includeUpper: false,
+            ));
+      }
+    });
+  }
+
+  QueryBuilder<Prestamo, Prestamo, QAfterWhereClause> fechaPrestamoGreaterThan(
+    DateTime fechaPrestamo, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'fechaPrestamo',
+        lower: [fechaPrestamo],
+        includeLower: include,
+        upper: [],
+      ));
+    });
+  }
+
+  QueryBuilder<Prestamo, Prestamo, QAfterWhereClause> fechaPrestamoLessThan(
+    DateTime fechaPrestamo, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'fechaPrestamo',
+        lower: [],
+        upper: [fechaPrestamo],
+        includeUpper: include,
+      ));
+    });
+  }
+
+  QueryBuilder<Prestamo, Prestamo, QAfterWhereClause> fechaPrestamoBetween(
+    DateTime lowerFechaPrestamo,
+    DateTime upperFechaPrestamo, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'fechaPrestamo',
+        lower: [lowerFechaPrestamo],
+        includeLower: includeLower,
+        upper: [upperFechaPrestamo],
         includeUpper: includeUpper,
       ));
     });
@@ -1807,6 +1927,60 @@ extension PrestamoQueryFilter
     });
   }
 
+  QueryBuilder<Prestamo, Prestamo, QAfterFilterCondition> fechaPrestamoEqualTo(
+      DateTime value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'fechaPrestamo',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Prestamo, Prestamo, QAfterFilterCondition>
+      fechaPrestamoGreaterThan(
+    DateTime value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'fechaPrestamo',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Prestamo, Prestamo, QAfterFilterCondition> fechaPrestamoLessThan(
+    DateTime value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'fechaPrestamo',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Prestamo, Prestamo, QAfterFilterCondition> fechaPrestamoBetween(
+    DateTime lower,
+    DateTime upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'fechaPrestamo',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
   QueryBuilder<Prestamo, Prestamo, QAfterFilterCondition>
       fechaVencimientoEqualTo(DateTime value) {
     return QueryBuilder.apply(this, (query) {
@@ -2747,6 +2921,18 @@ extension PrestamoQuerySortBy on QueryBuilder<Prestamo, Prestamo, QSortBy> {
     });
   }
 
+  QueryBuilder<Prestamo, Prestamo, QAfterSortBy> sortByFechaPrestamo() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaPrestamo', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Prestamo, Prestamo, QAfterSortBy> sortByFechaPrestamoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaPrestamo', Sort.desc);
+    });
+  }
+
   QueryBuilder<Prestamo, Prestamo, QAfterSortBy> sortByFechaVencimiento() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaVencimiento', Sort.asc);
@@ -2943,6 +3129,18 @@ extension PrestamoQuerySortThenBy
     });
   }
 
+  QueryBuilder<Prestamo, Prestamo, QAfterSortBy> thenByFechaPrestamo() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaPrestamo', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Prestamo, Prestamo, QAfterSortBy> thenByFechaPrestamoDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'fechaPrestamo', Sort.desc);
+    });
+  }
+
   QueryBuilder<Prestamo, Prestamo, QAfterSortBy> thenByFechaVencimiento() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaVencimiento', Sort.asc);
@@ -3101,6 +3299,12 @@ extension PrestamoQueryWhereDistinct
     });
   }
 
+  QueryBuilder<Prestamo, Prestamo, QDistinct> distinctByFechaPrestamo() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'fechaPrestamo');
+    });
+  }
+
   QueryBuilder<Prestamo, Prestamo, QDistinct> distinctByFechaVencimiento() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'fechaVencimiento');
@@ -3207,6 +3411,12 @@ extension PrestamoQueryProperty
   QueryBuilder<Prestamo, DateTime, QQueryOperations> fechaInicioProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'fechaInicio');
+    });
+  }
+
+  QueryBuilder<Prestamo, DateTime, QQueryOperations> fechaPrestamoProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'fechaPrestamo');
     });
   }
 

@@ -177,4 +177,64 @@ class PrestamoRepository {
       debugPrint('❌ Error sincronizando préstamos: $e');
     }
   }
+
+  /// Obtiene los préstamos desde Firestore y los persiste en la BD local (Isar).
+  ///
+  /// Si se provee un [cobradorId], filtra los préstamos para ese cobrador.
+  Future<void> sincronizarPrestamosDesdeNube({String? cobradorId}) async {
+    try {
+      firestore.Query query = _firestore.collection('prestamos');
+
+      if (cobradorId != null && cobradorId.isNotEmpty) {
+        query = query.where('cobradorId', isEqualTo: cobradorId);
+      }
+
+      final querySnapshot = await query.get();
+      debugPrint(
+          'Préstamos descargados desde la nube: ${querySnapshot.docs.length}');
+
+      if (querySnapshot.docs.isEmpty) {
+        return;
+      }
+
+      final prestamosDesdeNube =
+          querySnapshot.docs.map((doc) => Prestamo.fromFirestore(doc)).toList();
+
+      final isar = await _isarService.isar;
+
+      await isar.writeTxn(() async {
+        for (var pNube in prestamosDesdeNube) {
+          final pLocal = await isar.prestamos.get(fastHash(pNube.id));
+
+          // Validación de conflictos: Respetar cambios locales más recientes
+          bool debeActualizar = true;
+          if (pLocal != null &&
+              pLocal.ultimaActualizacion != null &&
+              pNube.ultimaActualizacion != null) {
+            if (pLocal.ultimaActualizacion!
+                .isAfter(pNube.ultimaActualizacion!)) {
+              debeActualizar = false;
+            }
+          }
+
+          if (debeActualizar) {
+            // Reconstruir enlace con Cliente
+            if (pNube.clienteId.isNotEmpty) {
+              final cliente = await isar
+                  .collection<Cliente>()
+                  .get(fastHash(pNube.clienteId));
+              if (cliente != null) {
+                pNube.cliente.value = cliente;
+              }
+            }
+            await isar.prestamos.put(pNube);
+            await pNube.cliente.save();
+          }
+        }
+      });
+    } catch (e) {
+      debugPrint('Error al sincronizar préstamos desde la nube: $e');
+      rethrow;
+    }
+  }
 }

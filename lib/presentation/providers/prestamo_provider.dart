@@ -18,12 +18,21 @@ class PrestamoProvider with ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
+  bool _estaDescargando = false;
+  bool get estaDescargando => _estaDescargando;
+
   String? _error;
   String? get error => _error;
+
+  // Variables para recordar el último filtro y poder refrescar tras descarga
+  DateTime _lastFecha = DateTime.now();
+  String _lastFiltro = 'todos';
 
   Future<void> loadPrestamosDelDia(
       String cobradorId, DateTime fecha, String filtro) async {
     _cobradorId = cobradorId;
+    _lastFecha = fecha;
+    _lastFiltro = filtro;
     _isLoading = true;
     _error = null;
     _prestamos = []; // Limpiar lista anterior para evitar confusión visual
@@ -66,9 +75,18 @@ class PrestamoProvider with ChangeNotifier {
   }
 
   Future<void> crear(Prestamo prestamo) async {
-    await _prestamoRepository.crear(prestamo);
-    // Nota: La recarga de la lista se suele hacer en la pantalla o mediante un stream,
-    // pero si se requiere aquí, necesitaríamos el cobradorId.
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+    try {
+      await _prestamoRepository.crear(prestamo);
+    } catch (e) {
+      _error = "Error al crear el préstamo: $e";
+      rethrow;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
   Future<bool> registrarPago(
@@ -138,6 +156,29 @@ class PrestamoProvider with ChangeNotifier {
       // si es necesario, solo si el ID sigue siendo el mismo (para evitar errores si el préstamo fue renovado)
 
       await loadPrestamoById(_selectedPrestamo!.id);
+    }
+  }
+
+  /// Descarga los préstamos desde Firestore y actualiza el estado local.
+  Future<void> descargarPrestamosDesdeNube({String? cobradorId}) async {
+    if (_estaDescargando) return;
+
+    _estaDescargando = true;
+    notifyListeners();
+
+    try {
+      await _prestamoRepository.sincronizarPrestamosDesdeNube(
+          cobradorId: cobradorId);
+
+      // Refrescar la lista si tenemos un cobrador seleccionado
+      if (_cobradorId != null) {
+        await loadPrestamosDelDia(_cobradorId!, _lastFecha, _lastFiltro);
+      }
+    } catch (e) {
+      _error = "Error al descargar préstamos desde la nube: $e";
+    } finally {
+      _estaDescargando = false;
+      notifyListeners();
     }
   }
 }

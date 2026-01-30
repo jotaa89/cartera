@@ -16,29 +16,51 @@ class Cliente {
   @Index(unique: true)
   String codigo = '';
 
+  // ==========================================
+  // DATOS DEL TITULAR (TODOS OBLIGATORIOS)
+  // ==========================================
   @Index(caseSensitive: false)
   String nombre = '';
+  String telefono = '';
 
   @Index(unique: true)
   String cedula = '';
 
-  @Index()
-  String telefono = '';
+  String direccion = '';
+  String barrio = '';
 
+  String? cedulaFrenteUrl;
+  String? cedulaDorsoUrl;
+
+  // ==========================================
+  // DATOS DEL CODEUDOR (TODOS OPCIONALES)
+  // ==========================================
+  String? nombreCodeudor;
+  String? telefonoCodeudor;
+  String? cedulaCodeudor;
+  String? cedulaCodeudorFrenteUrl;
+  String? cedulaCodeudorDorsoUrl;
+
+  // ==========================================
+  // REFERENCIAS (MÍNIMO 1 OBLIGATORIA)
+  // ==========================================
+  // Referencia 1 (OBLIGATORIA)
+  String? nombreReferencia1;
+  String? telefonoReferencia1;
+
+  // Referencia 2 (OPCIONAL)
+  String? nombreReferencia2;
+  String? telefonoReferencia2;
+
+  // ==========================================
+  // METADATOS
+  // ==========================================
   @Index()
   String cobradorId = '';
-
-  String direccion = '';
-  String sector = '';
-  String ref1Nombre = '';
-  String ref1Tel = '';
-  String ref2Nombre = '';
-  String ref2Tel = '';
-  String? fotoPath;
-  String? observaciones;
-  late DateTime fechaCreacion = DateTime.now();
   bool activo = true;
+  late DateTime fechaCreacion = DateTime.now();
   DateTime? ultimaActualizacion;
+  String? observaciones;
 
   @Backlink(to: 'cliente')
   final estadosEsp = IsarLinks<EstadoEspecial>();
@@ -49,16 +71,34 @@ class Cliente {
   Cliente({
     this.activo = true,
     this.nombre = '',
-    this.cedula = '',
     this.telefono = '',
+    this.cedula = '',
     this.direccion = '',
-    this.sector = '',
-    this.ref1Nombre = '',
-    this.ref1Tel = '',
-    this.ref2Nombre = '',
-    this.ref2Tel = '',
+    this.barrio = '',
     this.observaciones,
   });
+
+  // ==========================================
+  // MÉTODOS HELPER
+  // ==========================================
+
+  /// Verifica si tiene las fotos OBLIGATORIAS
+  bool get tieneFotosObligatorias =>
+      cedulaFrenteUrl != null &&
+      cedulaFrenteUrl!.isNotEmpty &&
+      cedulaDorsoUrl != null &&
+      cedulaDorsoUrl!.isNotEmpty;
+
+  /// Verifica si tiene al menos una referencia completa
+  bool get tieneReferencias =>
+      nombreReferencia1 != null &&
+      nombreReferencia1!.isNotEmpty &&
+      telefonoReferencia1 != null &&
+      telefonoReferencia1!.isNotEmpty;
+
+  /// Verifica si tiene datos de codeudor
+  bool get tieneCodeudor =>
+      nombreCodeudor != null && nombreCodeudor!.isNotEmpty;
 
   /// Serializa el objeto para guardar en Firestore
   Map<String, dynamic> toFirestore() {
@@ -69,12 +109,18 @@ class Cliente {
       'cedula': cedula,
       'telefono': telefono,
       'direccion': direccion,
-      'sector': sector,
-      'ref1Nombre': ref1Nombre,
-      'ref1Tel': ref1Tel,
-      'ref2Nombre': ref2Nombre,
-      'ref2Tel': ref2Tel,
-      'fotoPath': fotoPath,
+      'barrio': barrio,
+      'cedulaFrenteUrl': cedulaFrenteUrl,
+      'cedulaDorsoUrl': cedulaDorsoUrl,
+      'nombreCodeudor': nombreCodeudor,
+      'telefonoCodeudor': telefonoCodeudor,
+      'cedulaCodeudor': cedulaCodeudor,
+      'cedulaCodeudorFrenteUrl': cedulaCodeudorFrenteUrl,
+      'cedulaCodeudorDorsoUrl': cedulaCodeudorDorsoUrl,
+      'nombreReferencia1': nombreReferencia1,
+      'telefonoReferencia1': telefonoReferencia1,
+      'nombreReferencia2': nombreReferencia2,
+      'telefonoReferencia2': telefonoReferencia2,
       'observaciones': observaciones,
       'fechaCreacion': fechaCreacion.toIso8601String(),
       'activo': activo,
@@ -85,6 +131,13 @@ class Cliente {
   /// Crea una instancia local desde un documento de Firestore
   factory Cliente.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
+
+    DateTime parseFecha(dynamic value) {
+      if (value is Timestamp) return value.toDate();
+      if (value is String) return DateTime.tryParse(value) ?? DateTime.now();
+      return DateTime.now();
+    }
+
     return Cliente()
       ..id = doc.id
       ..cobradorId = data['cobradorId'] ?? ''
@@ -93,16 +146,22 @@ class Cliente {
       ..cedula = data['cedula'] ?? ''
       ..telefono = data['telefono'] ?? ''
       ..direccion = data['direccion'] ?? ''
-      ..sector = data['sector'] ?? ''
-      ..ref1Nombre = data['ref1Nombre'] ?? ''
-      ..ref1Tel = data['ref1Tel'] ?? ''
-      ..ref2Nombre = data['ref2Nombre'] ?? ''
-      ..ref2Tel = data['ref2Tel'] ?? ''
-      ..fotoPath = data['fotoPath']
+      ..barrio = data['barrio'] ?? ''
+      ..cedulaFrenteUrl = data['cedulaFrenteUrl']
+      ..cedulaDorsoUrl = data['cedulaDorsoUrl']
+      ..nombreCodeudor = data['nombreCodeudor']
+      ..telefonoCodeudor = data['telefonoCodeudor']
+      ..cedulaCodeudor = data['cedulaCodeudor']
+      ..cedulaCodeudorFrenteUrl = data['cedulaCodeudorFrenteUrl']
+      ..cedulaCodeudorDorsoUrl = data['cedulaCodeudorDorsoUrl']
+      ..nombreReferencia1 = data['nombreReferencia1']
+      ..telefonoReferencia1 = data['telefonoReferencia1']
+      ..nombreReferencia2 = data['nombreReferencia2']
+      ..telefonoReferencia2 = data['telefonoReferencia2']
       ..observaciones = data['observaciones']
       ..activo = data['activo'] ?? true
-      ..fechaCreacion =
-          DateTime.tryParse(data['fechaCreacion'] ?? '') ?? DateTime.now()
-      ..ultimaActualizacion = DateTime.now();
+      ..fechaCreacion = parseFecha(data['fechaCreacion'])
+      ..ultimaActualizacion =
+          (data['ultimaActualizacion'] as Timestamp?)?.toDate();
   }
 }

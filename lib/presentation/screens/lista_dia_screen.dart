@@ -1,9 +1,11 @@
 // c:/Users/jemr1/Documents/carteras/lib/presentation/screens/lista_dia_screen.dart
 import 'package:carteras/core/router/app_router.dart';
+import 'package:carteras/data/models/usuario.dart';
 import 'package:carteras/presentation/providers/auth_provider.dart';
 import 'package:carteras/presentation/providers/prestamo_provider.dart';
 import 'package:carteras/presentation/widgets/empty_state_widget.dart';
 import 'package:carteras/presentation/widgets/prestamo_card.dart';
+import 'package:carteras/presentation/widgets/sync_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -41,6 +43,44 @@ class _ListaDiaScreenState extends State<ListaDiaScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Cobros del Día'),
+        actions: [
+          const SyncIndicator(),
+          Consumer<PrestamoProvider>(
+            builder: (context, provider, child) {
+              if (provider.estaDescargando) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12.0),
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  ),
+                );
+              }
+              return IconButton(
+                icon: const Icon(Icons.cloud_download_outlined),
+                tooltip: 'Actualizar préstamos desde la nube',
+                onPressed: () {
+                  final authProvider = context.read<AuthProvider>();
+                  final usuario = authProvider.currentUser;
+                  final targetCobradorId =
+                      usuario?.rol == RolUsuario.cobrador ? usuario?.id : null;
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                        content:
+                            Text('Sincronizando préstamos desde la nube...')),
+                  );
+                  provider.descargarPrestamosDesdeNube(
+                      cobradorId: targetCobradorId);
+                },
+              );
+            },
+          ),
+        ],
         // TODO: Añadir selector de fecha si es necesario
       ),
       body: Column(

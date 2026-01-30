@@ -42,9 +42,13 @@ Este documento cubre:
 
 #### Métodos/Funciones detalladas:
 1. **loadClientesPorCobrador(String cobradorId)**
-2. **crear(Cliente cliente)**
-3. **loadClienteById(String id)**
+2. **crear(Cliente cliente, String cobradorId)**
+3. **actualizar(Cliente cliente)**
+4. **transferirCliente(String clienteId, String nuevoCobradorId)**
+5. **loadClienteById(String id)**
    - Descripción: Establece el `selectedCliente` para la vista de detalle.
+6. **filterClientes(String query)**
+7. **loadClientes()**
 
 ### 📄 estado_especial_provider.dart
 **Ubicación**: `/lib/presentation/providers/estado_especial_provider.dart`
@@ -86,6 +90,14 @@ Este documento cubre:
    - Sincroniza clientes y préstamos antes de exportar.
    - Gestiona estados de carga (`isLoading`, `mensajeEstado`).
 
+### 📄 sync_provider.dart
+**Ubicación**: `/lib/presentation/providers/sync_provider.dart`
+**Propósito**: Gestionar el estado de la sincronización manual.
+
+#### Métodos/Funciones detalladas:
+1. **sync()**
+   - Descripción: Invoca `SyncService.instance.syncAll()` gestionando el estado `isSyncing` y capturando errores.
+
 ---
 
 ## 📂 PRESENTATION / SCREENS
@@ -113,6 +125,18 @@ Este documento cubre:
 #### Lógica:
 - Muestra vistas según el índice seleccionado: `ListaDiaScreen`, `ClientesScreen`, `ReportesScreen`, `ConfiguracionScreen`.
 - Oculta opciones administrativas si el usuario es Cobrador.
+
+### 📄 reportes_screen.dart
+**Ubicación**: `/lib/presentation/screens/reportes_screen.dart`
+**Propósito**: Generación y exportación de reportes operativos y gerenciales.
+
+#### Funcionalidad:
+- **Filtros**: Por cobrador (solo Admin) y fecha.
+- **Tipos de Reporte**:
+  - **Diario (PDF)**: Resumen de cobros, gastos y moras del día.
+  - **Mensual (Excel)**: Consolidado de mes completo.
+  - **Cartera (Excel)**: Estado actual de todos los clientes y saldos.
+- **Integración**: Usa `ReporteProvider` para la lógica de generación y `Printing`/`Excel` para la salida.
 
 ### 📄 lista_dia_screen.dart
 **Ubicación**: `/lib/presentation/screens/lista_dia_screen.dart`
@@ -153,6 +177,17 @@ Este documento cubre:
 - Búsqueda por nombre/cédula.
 - Navegación a `CrearClienteScreen` (FAB) o `DetalleClienteScreen` (Item).
 
+### 📄 detalle_cliente_screen.dart
+**Ubicación**: `/lib/presentation/screens/detalle_cliente_screen.dart`
+**Propósito**: Vista 360° del cliente, historial y gestión individual.
+
+#### Funcionalidad:
+- **Visualización**: Datos personales (`InfoClienteCard`) y lista histórica de préstamos.
+- **Acciones (Admin)**:
+  - **Editar**: Navega a `CrearClienteScreen` con argumentos.
+  - **Transferir Ruta**: Abre `TransferirClienteDialog` para cambiar de cobrador.
+  - **Nuevo Préstamo**: Acceso directo a `CrearPrestamoScreen`.
+
 ### 📄 crear_cliente_screen.dart
 **Ubicación**: `/lib/presentation/screens/crear_cliente_screen.dart`
 **Propósito**: Formulario de creación y edición de clientes.
@@ -168,7 +203,10 @@ Este documento cubre:
 
 #### Funcionalidad:
 - Selección de cliente (Dropdown con búsqueda).
+  - Si es Admin: Busca en todos los clientes.
+  - Si es Cobrador: Filtra por su ID.
 - Cálculo en tiempo real de cuota y fecha de vencimiento.
+- Asignación automática de `cobradorId` basado en el cliente seleccionado.
 
 ### 📄 crear_usuario_screen.dart
 **Ubicación**: `/lib/presentation/screens/crear_usuario_screen.dart`
@@ -194,8 +232,11 @@ Este documento cubre:
 **Propósito**: Menú de opciones administrativas.
 
 #### Funcionalidad:
-- Acceso a `GestionUsuariosScreen` y `BackupScreen`.
-- Protección de ruta (redirige si no es Admin).
+- **Dashboard Global**: (Deshabilitado/Premium) Métricas en tiempo real.
+- **Gestión de Usuarios**: ABM de cobradores y administradores.
+- **Respaldo**: Acceso a herramientas de Backup/Restore.
+- **Info**: Visualización de versión de la app y modo operativo.
+- **Seguridad**: Redirección automática si el usuario no es Admin.
 
 ### 📄 gestion_usuarios_screen.dart
 **Ubicación**: `/lib/presentation/screens/gestion_usuarios_screen.dart`
@@ -243,6 +284,11 @@ Este documento cubre:
 **Ubicación**: `/lib/presentation/widgets/cliente_card.dart`
 **Propósito**: Tarjeta resumen para listas de clientes.
 
+### 📄 boton_grande.dart
+**Ubicación**: `/lib/presentation/widgets/boton_grande.dart`
+**Propósito**: Botón de acción principal estilizado (ancho completo, altura fija) con soporte para estado de carga.
+**Props**: `text`, `icon`, `onPressed`, `isLoading`.
+
 ### 📄 cliente_search_dropdown.dart
 **Ubicación**: `/lib/presentation/widgets/cliente_search_dropdown.dart`
 **Propósito**: Widget de búsqueda autocompletada para seleccionar clientes.
@@ -258,6 +304,7 @@ Este documento cubre:
 ### 📄 info_cliente_card.dart
 **Ubicación**: `/lib/presentation/widgets/info_cliente_card.dart`
 **Propósito**: Tarjeta de presentación con foto y datos de contacto del cliente.
+**Props**: `cliente`, `onTap` (opcional, habilita edición).
 
 ### 📄 empty_state_widget.dart
 **Ubicación**: `/lib/presentation/widgets/empty_state_widget.dart`
@@ -277,6 +324,14 @@ Este documento cubre:
 **Propósito**: Modal genérico de confirmación para acciones destructivas.
 **Props**: `titulo`, `contenido`.
 
+### 📄 transferir_cliente_dialog.dart
+**Ubicación**: `/lib/presentation/dialogs/transferir_cliente_dialog.dart`
+**Propósito**: Modal para reasignar un cliente de un cobrador a otro.
+
+#### Funcionalidad:
+- Lista desplegable de cobradores activos (excluyendo al actual).
+- Ejecuta la transferencia a través de `ClienteProvider`.
+
 ### 📄 detalle_pago_bottom_sheet.dart
 **Ubicación**: `/lib/presentation/bottom_sheets/detalle_pago_bottom_sheet.dart`
 **Propósito**: Vista rápida de la información de un pago al tocar una celda de la tabla.
@@ -290,3 +345,8 @@ REGISTRO DE ACTUALIZACIONES:
 - 05/01/2026: Actualización de AuthProvider (Sync) e inclusión de SplashScreen.
 - 05/01/2026: Inclusión de EstadoEspecialProvider.
 - 06/01/2026: Actualización de RenovacionScreen y ConfirmarRenovacionDialog con lógica de validación y provider.
+- 22/01/2026: Actualización de ClienteProvider con métodos de transferencia, actualización y filtrado.
+- 22/01/2026: Corrección en CrearPrestamoScreen (campo fechaVencimiento) e inclusión de BotonGrande en catálogo.
+- 23/01/2026: Inclusión de `transferir_cliente_dialog.dart`, documentación detallada de `reportes_screen.dart` y `detalle_cliente_screen.dart`.
+- 23/01/2026: Actualización de `ConfiguracionScreen` (Dashboard deshabilitado para versión básica).
+- 24/01/2026: Inclusión de `sync_provider.dart` y actualización de lógica en `crear_prestamo_screen.dart` (asignación cobrador).

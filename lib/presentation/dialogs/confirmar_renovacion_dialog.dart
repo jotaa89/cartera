@@ -21,35 +21,39 @@ class ConfirmarRenovacionDialog extends StatelessWidget {
       title: const Text('Confirmar Renovación'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Se cerrará el préstamo actual y se creará uno nuevo con el saldo restante.',
-            style: TextStyle(fontSize: 14),
-          ),
+          const Text('Por favor verifique los valores antes de continuar:'),
           const SizedBox(height: 16),
-          _buildRow('Saldo Actual:', saldoActual),
-          _buildRow('Abono Inicial:', abono, color: Colors.green),
+          _buildRow('Saldo Pendiente:', saldoActual),
+          _buildRow('(-) Abono Inicial:', abono, color: Colors.red),
           const Divider(),
           _buildRow('Nuevo Capital:', saldoNuevo, isBold: true),
+          const SizedBox(height: 16),
+          const Text(
+            'Se marcará el préstamo actual como "Renovado" y se creará uno nuevo con el saldo restante.',
+            style: TextStyle(fontSize: 12, color: Colors.grey),
+          ),
         ],
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          onPressed: () => Navigator.pop(context),
+          child: const Text('CANCELAR'),
         ),
         ElevatedButton(
-          onPressed: () {
-            Navigator.of(context).pop();
-            onConfirm();
-          },
-          child: const Text('Confirmar'),
+          onPressed: onConfirm,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.orange,
+            foregroundColor: Colors.white,
+          ),
+          child: const Text('CONFIRMAR'),
         ),
       ],
     );
   }
 
-  Widget _buildRow(String label, double amount,
+  Widget _buildRow(String label, double value,
       {bool isBold = false, Color? color}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -57,14 +61,13 @@ class ConfirmarRenovacionDialog extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label,
-              style:
-                  isBold ? const TextStyle(fontWeight: FontWeight.bold) : null),
+              style: TextStyle(
+                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
           Text(
-            Formatters.formatMoney(amount),
+            Formatters.formatMoney(value),
             style: TextStyle(
               fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-              fontSize: isBold ? 16 : 14,
-              color: color,
+              color: color ?? (isBold ? Colors.blue : Colors.black87),
             ),
           ),
         ],

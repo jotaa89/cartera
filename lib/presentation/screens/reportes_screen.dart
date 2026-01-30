@@ -4,6 +4,7 @@ import 'package:carteras/presentation/providers/auth_provider.dart';
 import 'package:carteras/presentation/providers/reporte_provider.dart';
 import 'package:carteras/presentation/providers/usuario_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:carteras/presentation/widgets/sync_indicator.dart';
 import 'package:provider/provider.dart';
 
 class ReportesScreen extends StatefulWidget {
@@ -39,7 +40,12 @@ class _ReportesScreenState extends State<ReportesScreen> {
     if (usuario == null) return const SizedBox.shrink();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Reportes y Exportación')),
+      appBar: AppBar(
+        title: const Text('Reportes y Exportación'),
+        actions: const [
+          SyncIndicator(),
+        ],
+      ),
       body: Stack(
         children: [
           Padding(

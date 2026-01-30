@@ -148,6 +148,7 @@ class _DetalleClienteScreenState extends State<DetalleClienteScreen>
             onAction: () => Navigator.of(context).pushNamed(
                 AppRoutes.crearPrestamo,
                 arguments: widget.clienteId),
+            mensaje: '',
           );
         }
 
@@ -172,14 +173,16 @@ class _DetalleClienteScreenState extends State<DetalleClienteScreen>
     return ListView(
       padding: const EdgeInsets.all(16.0),
       children: [
-        ListTile(
-            title: Text(cliente.ref1Nombre),
-            subtitle: Text(cliente.ref1Tel),
-            leading: const Icon(Icons.person)),
-        ListTile(
-            title: Text(cliente.ref2Nombre),
-            subtitle: Text(cliente.ref2Tel),
-            leading: const Icon(Icons.person)),
+        if (cliente.nombreReferencia1?.isNotEmpty ?? false)
+          ListTile(
+              title: Text(cliente.nombreReferencia1 ?? 'Referencia 1'),
+              subtitle: Text(cliente.telefonoReferencia1 ?? ''),
+              leading: const Icon(Icons.person)),
+        if (cliente.nombreReferencia2?.isNotEmpty ?? false)
+          ListTile(
+              title: Text(cliente.nombreReferencia2 ?? 'Referencia 2'),
+              subtitle: Text(cliente.telefonoReferencia2 ?? ''),
+              leading: const Icon(Icons.person)),
       ],
     );
   }
@@ -196,6 +199,7 @@ class _DetalleClienteScreenState extends State<DetalleClienteScreen>
             icon: Icons.history_toggle_off,
             actionText: 'Marcar Estado',
             onAction: _abrirDialogoEstadoEspecial,
+            mensaje: '',
           );
         }
         return RefreshIndicator(
@@ -256,11 +260,10 @@ class _InfoClienteCard extends StatelessWidget {
             _buildInfoRow(context, Icons.phone, 'Teléfono', cliente.telefono),
             _buildInfoRow(
                 context, Icons.location_on, 'Dirección', cliente.direccion),
-            _buildInfoRow(context, Icons.area_chart, 'Sector', cliente.sector),
             if (cliente.observaciones != null &&
                 cliente.observaciones!.isNotEmpty)
               _buildInfoRow(
-                  context, Icons.info_outline, 'Notas', cliente.observaciones!),
+                  context, Icons.info_outline, 'Notas', cliente.observaciones),
           ],
         ),
       ),
@@ -268,7 +271,7 @@ class _InfoClienteCard extends StatelessWidget {
   }
 
   Widget _buildInfoRow(
-      BuildContext context, IconData icon, String label, String value) {
+      BuildContext context, IconData icon, String label, String? value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: Row(
@@ -277,7 +280,8 @@ class _InfoClienteCard extends StatelessWidget {
           const SizedBox(width: 8),
           Text('$label: ', style: Theme.of(context).textTheme.bodyMedium),
           Expanded(
-              child: Text(value, style: Theme.of(context).textTheme.bodyLarge)),
+              child: Text(value ?? 'N/A',
+                  style: Theme.of(context).textTheme.bodyLarge)),
         ],
       ),
     );

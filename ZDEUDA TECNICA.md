@@ -1,7 +1,7 @@
 # 📉 DEUDA TÉCNICA Y FUNCIONALIDADES PENDIENTES
 
 ## 1. DASHBOARD GLOBAL (ADMINISTRADOR)
-**Estado Actual:** ✅ Lógica implementada (`DashboardProvider`). Pendiente implementación de UI (`DashboardScreen`).
+**Estado Actual:** ✅ **COMPLETADO**. Implementado en `DashboardScreen` con lógica en `DashboardProvider`.
 
 **Requerimiento:**
 Crear un panel principal exclusivo para el rol `admin` que consolide la información de todas las rutas:
@@ -12,20 +12,20 @@ Crear un panel principal exclusivo para el rol `admin` que consolide la informac
 **Acciones Técnicas:**
 - ✅ Implementar consultas de agregación (Realizado directamente en `DashboardProvider` vía `IsarService`).
 - ✅ Crear `DashboardProvider` para manejar estos cálculos pesados.
-- ⏳ Crear `DashboardScreen` para visualizar los datos.
+- ✅ Crear `DashboardScreen` para visualizar los datos.
 
 ## 2. REASIGNACIÓN DE RUTAS (GESTIÓN DE CARTERA)
-**Estado Actual:** Los clientes están vinculados estáticamente al cobrador que los creó. No existe funcionalidad para transferir clientes si un cobrador renuncia, se enferma o si se reestructura la ruta.
+**Estado Actual:** ✅ Implementado. Se permite transferir clientes individualmente desde `DetalleClienteScreen` usando `TransferirClienteDialog`.
 
 **Requerimiento:**
 Permitir cambiar un cliente (y sus deudas activas) de una cartera a otra.
 
 **Acciones Técnicas:**
-- Crear método `transferirCliente(String clienteId, String nuevoCobradorId)` en `ClienteRepository`.
-- Actualizar en cascada:
+- ✅ Crear método `transferirCliente(String clienteId, String nuevoCobradorId)` en `ClienteRepository`.
+- ✅ Actualizar en cascada:
   1. El campo `cobradorId` del Cliente.
   2. El campo `cobradorId` de todos los `Prestamos` activos asociados a ese cliente (para que aparezcan en la lista diaria del nuevo cobrador).
-- Crear UI (Dialog o Pantalla) para seleccionar el nuevo cobrador destino.
+- ✅ Crear UI (Dialog o Pantalla) para seleccionar el nuevo cobrador destino.
 ```
 
 #### 2. Actualización de Referencia #1 (Arquitectura)

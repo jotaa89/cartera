@@ -1,16 +1,25 @@
-import 'package:carteras/core/utils/formatters.dart';
+import 'dart:math';
+
 import 'package:carteras/core/constants/app_constants.dart';
+import 'package:carteras/core/utils/fecha_utils.dart';
+import 'package:carteras/core/utils/formatters.dart';
+import 'package:carteras/core/utils/validators.dart';
 import 'package:carteras/data/models/cliente.dart';
 import 'package:carteras/data/models/prestamo.dart';
 import 'package:carteras/data/models/usuario.dart';
 import 'package:carteras/presentation/providers/auth_provider.dart';
-import 'package:carteras/presentation/providers/prestamo_provider.dart';
 import 'package:carteras/presentation/widgets/cliente_search_dropdown.dart';
+import 'package:carteras/presentation/widgets/boton_grande.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:carteras/data/repositories/cliente_repository.dart';
+import 'package:carteras/data/repositories/prestamo_repository.dart';
 
 class CrearPrestamoScreen extends StatefulWidget {
-  const CrearPrestamoScreen({super.key, String? clienteId});
+  final String? clienteId;
+
+  const CrearPrestamoScreen({super.key, this.clienteId});
 
   @override
   State<CrearPrestamoScreen> createState() => _CrearPrestamoScreenState();
@@ -20,180 +29,276 @@ class _CrearPrestamoScreenState extends State<CrearPrestamoScreen> {
   final _formKey = GlobalKey<FormState>();
 
   // Controladores
-  final _montoController = TextEditingController();
-  final _interesController =
+  final _capitalController = TextEditingController();
+  final _diasController =
+      TextEditingController(text: AppConstants.DIAS_PLAZO.toString());
+  final _tasaController =
       TextEditingController(text: AppConstants.TASA_INTERES.toString());
-  final _plazoController = TextEditingController();
 
+  // Estado
   Cliente? _selectedCliente;
+  late DateTime _fechaInicio;
+  TipoPrestamo _tipoPrestamo = TipoPrestamo.diario;
+  bool _isLoading = false;
+  bool _isInitializing = false;
 
-  // Variables calculadas
-  double _total = 0;
-  double _cuota = 0;
+  // Cálculos
+  double _cuotaDiaria = 0;
+  DateTime _fechaVenc = DateTime.now();
+  double _totalPagar = 0;
 
   @override
   void initState() {
     super.initState();
-    // Escuchar cambios para recalcular en tiempo real
-    _montoController.addListener(_calcularValores);
-    _interesController.addListener(_calcularValores);
-    _plazoController.addListener(_calcularValores);
+    final now = DateTime.now();
+    _fechaInicio = DateTime(now.year, now.month, now.day);
+
+    // Si viene un clienteId predefinido, intentamos cargarlo
+    if (widget.clienteId != null) {
+      _isInitializing = true;
+      _cargarClienteInicial();
+    } else {
+      _calcularValores(notify: false);
+    }
+  }
+
+  Future<void> _cargarClienteInicial() async {
+    final clienteRepo = Provider.of<ClienteRepository>(context, listen: false);
+    final cliente = await clienteRepo.getClienteById(widget.clienteId!);
+    if (mounted) {
+      _selectedCliente = cliente;
+      _isInitializing = false;
+      _calcularValores(notify: false);
+      setState(() {});
+    }
   }
 
   @override
   void dispose() {
-    _montoController.dispose();
-    _interesController.dispose();
-    _plazoController.dispose();
+    _capitalController.dispose();
+    _diasController.dispose();
+    _tasaController.dispose();
     super.dispose();
   }
 
-  void _calcularValores() {
-    final monto = double.tryParse(_montoController.text) ?? 0;
-    final interes = double.tryParse(_interesController.text) ?? 0;
-    final plazo = int.tryParse(_plazoController.text) ?? 0;
+  void _calcularValores({bool notify = true}) {
+    final capital = double.tryParse(
+            _capitalController.text.replaceAll(RegExp(r'[^0-9.]'), '')) ??
+        0;
+    final dias = int.tryParse(_diasController.text) ?? AppConstants.DIAS_PLAZO;
+    final tasa =
+        double.tryParse(_tasaController.text) ?? AppConstants.TASA_INTERES;
 
-    if (monto > 0 && plazo > 0) {
-      // Lógica de cálculo:
-      // Ganancia = Monto * (Interés / 100)
-      // Total = Monto + Ganancia
-      // Cuota = Total / Plazo
-      final ganancia = monto * (interes / 100);
-      final total = monto + ganancia;
-      final cuota = total / plazo;
-
-      setState(() {
-        _total = total;
-        _cuota = cuota;
-      });
+    if (capital > 0 && dias > 0) {
+      final interesTotal = capital * (tasa / 100);
+      _totalPagar = capital + interesTotal;
+      _cuotaDiaria = _totalPagar / dias;
+      _fechaVenc = FechaUtils.calcFechaVenc(_fechaInicio, dias);
     } else {
-      setState(() {
-        _total = 0;
-        _cuota = 0;
-      });
+      _cuotaDiaria = 0;
+      _totalPagar = 0;
+      _fechaVenc = _fechaInicio;
     }
+    if (notify && mounted) setState(() {});
   }
 
-  Future<void> _guardarPrestamo() async {
-    if (!_formKey.currentState!.validate()) return;
-
+  Future<void> _guardar() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
     if (_selectedCliente == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Por favor seleccione un cliente')),
+        const SnackBar(content: Text('Debe seleccionar un cliente')),
       );
       return;
     }
 
-    // Crear objeto Préstamo
-    final prestamo = Prestamo()
-      ..capital = double.parse(_montoController.text)
-      ..cuotaDiaria = _cuota
-      ..saldoPendiente = _total
-      ..estado = EstadoPrestamo.activo
-      ..fechaInicio = DateTime.now()
-      ..fechaVencimiento =
-          DateTime.now().add(Duration(days: int.parse(_plazoController.text)));
+    final capital = double.tryParse(
+        _capitalController.text.replaceAll(RegExp(r'[^0-9.]'), ''));
+    if (capital == null || capital <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('El capital debe ser un número mayor a 0')),
+      );
+      return;
+    }
 
-    prestamo.cliente.value = _selectedCliente;
+    // Validar que la fecha de vencimiento sea posterior a la de inicio
+    if (!_fechaVenc.isAfter(_fechaInicio)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text(
+                'La fecha de vencimiento debe ser posterior a la fecha de inicio')),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
 
     try {
-      final provider = Provider.of<PrestamoProvider>(context, listen: false);
-      await provider.crear(prestamo);
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      final user = authProvider.currentUser;
+      if (user == null) throw Exception('No hay usuario autenticado');
+      final dias = int.parse(_diasController.text);
+      final tasa = double.parse(_tasaController.text);
+
+      // Generar ID único (Fallback simple si uuid no está disponible)
+      final newId =
+          '${DateTime.now().millisecondsSinceEpoch}-${Random().nextInt(1000)}';
+
+      final nuevoPrestamo = Prestamo()
+        ..id = newId
+        ..codigo = '' // El repositorio se encarga de generar el código P-XXXX
+        ..capital = capital
+        ..saldoPendiente = _totalPagar
+        ..estado = EstadoPrestamo.activo
+        ..clienteId = _selectedCliente!.id
+        ..cobradorId = _selectedCliente!.cobradorId
+        ..tipoPrestamo = _tipoPrestamo
+        ..tasaInteres = tasa
+        ..cuotaDiaria = _cuotaDiaria
+        ..fechaInicio = _fechaInicio
+        ..fechaVencimiento = _fechaVenc
+        ..diasPlazo = dias;
+
+      // Vinculación Isar
+      nuevoPrestamo.cliente.value = _selectedCliente;
+
+      final prestamoRepo =
+          Provider.of<PrestamoRepository>(context, listen: false);
+      await prestamoRepo.crear(nuevoPrestamo);
 
       if (mounted) {
-        Navigator.of(context).pop(); // Regresar a la pantalla anterior
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Préstamo creado exitosamente')),
         );
+        Navigator.pop(context);
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al crear préstamo: $e')),
+          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
         );
       }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isLoading =
-        context.select<PrestamoProvider, bool>((p) => p.isLoading);
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    final isAdmin = authProvider.currentUser?.rol == RolUsuario.admin;
+    final user = Provider.of<AuthProvider>(context).currentUser;
+
+    if (_isInitializing) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Crear Préstamo')),
+      appBar: AppBar(title: const Text('Nuevo Préstamo')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ClienteSearchDropdown(
-                onSelected: (cliente) =>
-                    setState(() => _selectedCliente = cliente),
-              ),
+              // Selección de Cliente
+              if (user != null)
+                ClienteSearchDropdown(
+                  cobradorId: user.rol == RolUsuario.admin ? '' : user.id,
+                  initialValue: _selectedCliente,
+                  onSelected: (cliente) {
+                    setState(() => _selectedCliente = cliente);
+                  },
+                ),
               const SizedBox(height: 16),
+
+              // Capital
               TextFormField(
-                controller: _montoController,
+                controller: _capitalController,
                 decoration: const InputDecoration(
-                    labelText: 'Monto a Prestar', border: OutlineInputBorder()),
+                  labelText: 'Capital a prestar',
+                  prefixText: '\$ ',
+                ),
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                validator: (v) => v!.isEmpty ? 'Requerido' : null,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                ],
+                validator: Validators.validarMonto,
+                onChanged: (_) => _calcularValores(),
               ),
               const SizedBox(height: 16),
+
               Row(
                 children: [
+                  // Días Plazo
                   Expanded(
                     child: TextFormField(
-                      controller: _interesController,
-                      readOnly: !isAdmin,
-                      decoration: InputDecoration(
-                          labelText: 'Interés %',
-                          border: const OutlineInputBorder(),
-                          filled: !isAdmin,
-                          fillColor: !isAdmin ? Colors.grey.shade200 : null),
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      validator: (v) => v!.isEmpty ? 'Requerido' : null,
+                      controller: _diasController,
+                      decoration:
+                          const InputDecoration(labelText: 'Días Plazo'),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      onChanged: (_) => _calcularValores(),
                     ),
                   ),
                   const SizedBox(width: 16),
+                  // Tasa Interés
                   Expanded(
                     child: TextFormField(
-                      controller: _plazoController,
-                      decoration: const InputDecoration(
-                          labelText: 'Plazo (Días)',
-                          border: OutlineInputBorder()),
+                      controller: _tasaController,
+                      decoration: const InputDecoration(labelText: 'Interés %'),
                       keyboardType: TextInputType.number,
-                      validator: (v) => v!.isEmpty ? 'Requerido' : null,
+                      onChanged: (_) => _calcularValores(),
                     ),
                   ),
                 ],
               ),
+              const SizedBox(height: 16),
+
+              // Tipo de Préstamo
+              DropdownButtonFormField<TipoPrestamo>(
+                value: _tipoPrestamo,
+                decoration: const InputDecoration(labelText: 'Frecuencia'),
+                items: TipoPrestamo.values.map((tipo) {
+                  return DropdownMenuItem(
+                    value: tipo,
+                    child: Text(tipo.name.toUpperCase()),
+                  );
+                }).toList(),
+                onChanged: (val) => setState(() => _tipoPrestamo = val!),
+              ),
               const SizedBox(height: 24),
+
+              // Resumen Calculado
               Card(
                 color: Colors.blue.shade50,
                 child: Padding(
-                  padding: const EdgeInsets.all(16.0),
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      _buildInfoRow('Total a Pagar:', _total),
+                      _buildResumenRow('Cuota Diaria',
+                          Formatters.formatMoney(_cuotaDiaria), true),
                       const Divider(),
-                      _buildInfoRow('Cuota Diaria:', _cuota, isBold: true),
+                      _buildResumenRow('Total a Pagar',
+                          Formatters.formatMoney(_totalPagar), false),
+                      const SizedBox(height: 8),
+                      _buildResumenRow('Vencimiento',
+                          Formatters.formatDate(_fechaVenc), false),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 24),
-              FilledButton(
-                onPressed: isLoading ? null : _guardarPrestamo,
-                child: isLoading
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text('Guardar Préstamo'),
+
+              BotonGrande(
+                text: 'Crear Préstamo',
+                icon: Icons.save,
+                isLoading: _isLoading,
+                onPressed: () {
+                  _guardar();
+                },
               ),
             ],
           ),
@@ -202,17 +307,17 @@ class _CrearPrestamoScreenState extends State<CrearPrestamoScreen> {
     );
   }
 
-  Widget _buildInfoRow(String label, double value, {bool isBold = false}) {
+  Widget _buildResumenRow(String label, String value, bool isBold) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(label, style: const TextStyle(fontSize: 16)),
         Text(
-          Formatters.formatMoney(value),
+          value,
           style: TextStyle(
             fontSize: 18,
             fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-            color: Colors.blue.shade900,
+            color: isBold ? Colors.blue.shade800 : Colors.black87,
           ),
         ),
       ],

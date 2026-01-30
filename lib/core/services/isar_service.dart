@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:carteras/data/models/renovacion.dart';
 import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:carteras/data/models/usuario.dart';
@@ -26,6 +27,7 @@ class IsarService {
         ClienteSchema,
         PrestamoSchema,
         PagoSchema,
+        RenovacionSchema,
         EstadoEspecialSchema,
       ],
       directory: dir.path,
@@ -44,5 +46,35 @@ class IsarService {
     final dbFile = File(path);
     final dir = await getApplicationDocumentsDirectory();
     await dbFile.copy('${dir.path}/default.isar');
+  }
+
+  /// MÉTODO DE EMERGENCIA: Elimina completamente la BD local
+  Future<void> limpiarBaseDatos() async {
+    try {
+      // Cerrar la instancia actual
+      if (_isar != null) {
+        await _isar!.close();
+        _isar = null;
+      }
+
+      // Eliminar el archivo de BD
+      final dir = await getApplicationDocumentsDirectory();
+      final dbPath = '${dir.path}/default.isar';
+      final dbFile = File(dbPath);
+
+      if (await dbFile.exists()) {
+        await dbFile.delete();
+        print('✅ Base de datos eliminada');
+      }
+
+      // Eliminar archivos auxiliares
+      final lockFile = File('$dbPath.lock');
+      if (await lockFile.exists()) {
+        await lockFile.delete();
+      }
+    } catch (e) {
+      print('❌ Error al limpiar BD: $e');
+      throw Exception('Error al limpiar base de datos: $e');
+    }
   }
 }

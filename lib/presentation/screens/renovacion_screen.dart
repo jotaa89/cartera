@@ -1,38 +1,37 @@
 import 'package:carteras/core/constants/app_constants.dart';
-import 'package:carteras/core/utils/fecha_utils.dart';
 import 'package:carteras/core/utils/formatters.dart';
+import 'package:carteras/core/utils/fecha_utils.dart';
 import 'package:carteras/data/models/prestamo.dart';
+import 'package:carteras/data/repositories/prestamo_repository.dart';
 import 'package:carteras/presentation/dialogs/confirmar_renovacion_dialog.dart';
 import 'package:carteras/presentation/providers/prestamo_provider.dart';
+import 'package:carteras/presentation/widgets/boton_grande.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 class RenovacionScreen extends StatefulWidget {
-  const RenovacionScreen({super.key, required Prestamo prestamo});
+  final String prestamoId;
+  const RenovacionScreen({super.key, required this.prestamoId});
 
   @override
   State<RenovacionScreen> createState() => _RenovacionScreenState();
 }
 
 class _RenovacionScreenState extends State<RenovacionScreen> {
+  final _formKey = GlobalKey<FormState>();
   final _abonoController = TextEditingController();
-  double _nuevoSaldo = 0;
-  String? _errorValidacion;
-  String? _prestamoId;
+
+  Prestamo? _prestamo;
+  bool _isLoading = true;
+  bool _isProcessing = false;
+
+  double _nuevoCapital = 0;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Obtener ID de los argumentos y cargar préstamo si es necesario
-    final args = ModalRoute.of(context)?.settings.arguments;
-    if (args is String) {
-      _prestamoId = args;
-      final provider = Provider.of<PrestamoProvider>(context, listen: false);
-      if (provider.selectedPrestamo?.id != _prestamoId) {
-        provider.loadPrestamoById(_prestamoId!);
-      }
-    }
+  void initState() {
+    super.initState();
+    _cargarPrestamo();
   }
 
   @override
@@ -41,188 +40,238 @@ class _RenovacionScreenState extends State<RenovacionScreen> {
     super.dispose();
   }
 
-  void _calcularNuevoSaldo(double saldoActual) {
-    final abono = double.tryParse(
-            _abonoController.text.replaceAll(RegExp(r'[^0-9]'), '')) ??
-        0;
-    setState(() {
-      _nuevoSaldo = saldoActual - abono;
-      if (_nuevoSaldo < 0) _nuevoSaldo = 0;
+  Future<void> _cargarPrestamo() async {
+    try {
+      final repo = Provider.of<PrestamoRepository>(context, listen: false);
+      final p = await repo.getPrestamoById(widget.prestamoId);
 
-      // Validaciones en tiempo real
-      if (abono < AppConstants.MIN_ABONO_RENOVACION) {
-        _errorValidacion =
-            'Mínimo ${Formatters.formatMoney(AppConstants.MIN_ABONO_RENOVACION)}';
-      } else if (abono >= saldoActual) {
-        _errorValidacion = 'El abono debe ser menor al saldo total';
-      } else {
-        _errorValidacion = null;
+      if (mounted) {
+        setState(() {
+          _prestamo = p;
+          _isLoading = false;
+        });
+        _calcularNuevoCapital();
       }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error al cargar préstamo: $e')),
+        );
+        Navigator.pop(context);
+      }
+    }
+  }
+
+  void _calcularNuevoCapital() {
+    if (_prestamo == null) return;
+
+    final abono = double.tryParse(
+            _abonoController.text.replaceAll(RegExp(r'[^0-9.]'), '')) ??
+        0;
+
+    setState(() {
+      _nuevoCapital = _prestamo!.saldoPendiente - abono;
+      if (_nuevoCapital < 0) _nuevoCapital = 0;
     });
   }
 
-  void _onRenovar(BuildContext context, PrestamoProvider provider) {
-    final prestamo = provider.selectedPrestamo!;
+  Future<void> _procesarRenovacion() async {
+    if (!_formKey.currentState!.validate()) return;
+    if (_prestamo == null) return;
+
     final abono = double.tryParse(
-            _abonoController.text.replaceAll(RegExp(r'[^0-9]'), '')) ??
+            _abonoController.text.replaceAll(RegExp(r'[^0-9.]'), '')) ??
         0;
 
-    if (_errorValidacion != null || abono <= 0) return;
+    if (abono < AppConstants.MIN_ABONO_RENOVACION) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+            content: Text(
+                'El abono mínimo es ${Formatters.formatMoney(AppConstants.MIN_ABONO_RENOVACION)}')),
+      );
+      return;
+    }
 
-    showDialog(
+    if (abono >= _prestamo!.saldoPendiente) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text(
+                'El abono cubre todo el saldo. Use "Registrar Pago" en su lugar.')),
+      );
+      return;
+    }
+
+    // Mostrar diálogo de confirmación
+    final confirmar = await showDialog<bool>(
       context: context,
-      builder: (ctx) => ConfirmarRenovacionDialog(
-        saldoActual: prestamo.saldoPendiente,
+      builder: (context) => ConfirmarRenovacionDialog(
+        saldoActual: _prestamo!.saldoPendiente,
         abono: abono,
-        saldoNuevo: _nuevoSaldo,
-        onConfirm: () async {
-          // Calcular condiciones del nuevo préstamo
-          final nuevoCapital = _nuevoSaldo;
-          final nuevoSaldoConInteres =
-              nuevoCapital * (1 + (prestamo.tasaInteres / 100));
-
-          final nuevoPrestamo = Prestamo()
-            ..id = DateTime.now().millisecondsSinceEpoch.toString()
-            ..codigo = '' // Se genera en repositorio
-            ..capital = nuevoCapital
-            ..saldoPendiente = nuevoSaldoConInteres
-            ..tasaInteres = prestamo.tasaInteres
-            ..diasPlazo = prestamo.diasPlazo
-            ..cuotaDiaria = nuevoSaldoConInteres / prestamo.diasPlazo
-            ..fechaInicio = DateTime.now()
-            ..fechaVencimiento =
-                FechaUtils.calcFechaVenc(DateTime.now(), prestamo.diasPlazo)
-            ..tipoPrestamo = prestamo.tipoPrestamo
-            ..estado = EstadoPrestamo.activo
-            ..clienteId = prestamo.clienteId
-            ..cobradorId = prestamo.cobradorId;
-
-          final success =
-              await provider.renovarPrestamo(prestamo, nuevoPrestamo, abono);
-          if (mounted) {
-            if (success) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('✅ Préstamo renovado exitosamente'),
-                  backgroundColor: Colors.green,
-                ),
-              );
-              Navigator.of(context).popUntil((route) => route.isFirst);
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(provider.error ?? 'Error al renovar'),
-                  backgroundColor: Colors.red,
-                ),
-              );
-            }
-          }
-        },
+        saldoNuevo: _nuevoCapital,
+        onConfirm: () => Navigator.pop(context, true),
       ),
     );
+
+    if (confirmar != true) return;
+
+    setState(() => _isProcessing = true);
+
+    try {
+      final provider = Provider.of<PrestamoProvider>(context, listen: false);
+
+      // Crear el objeto del nuevo préstamo con las condiciones estándar
+      final nuevoPrestamo = Prestamo()
+        ..capital = _nuevoCapital
+        ..saldoPendiente =
+            _nuevoCapital * (1 + (AppConstants.TASA_INTERES / 100))
+        ..fechaPrestamo = DateTime.now()
+        ..fechaVencimiento =
+            FechaUtils.calcFechaVenc(DateTime.now(), AppConstants.DIAS_PLAZO)
+        ..estado = EstadoPrestamo.activo
+        ..clienteId = _prestamo!.clienteId
+        ..cobradorId = _prestamo!.cobradorId;
+
+      final success =
+          await provider.renovarPrestamo(_prestamo!, nuevoPrestamo, abono);
+
+      if (mounted) {
+        if (success) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Préstamo renovado exitosamente')),
+          );
+          Navigator.pop(context, true);
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+                content:
+                    Text(provider.error ?? 'Error al procesar renovación')),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<PrestamoProvider>(context);
-    final prestamo = provider.selectedPrestamo;
-
-    if (provider.isLoading && prestamo == null) {
+    if (_isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-
-    if (prestamo == null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Renovación')),
-        body: const Center(child: Text('Préstamo no encontrado')),
-      );
-    }
-
-    // Inicializar nuevo saldo si es la primera carga
-    if (_nuevoSaldo == 0 && _abonoController.text.isEmpty) {
-      _nuevoSaldo = prestamo.saldoPendiente;
+    if (_prestamo == null) {
+      return const Scaffold(body: Center(child: Text('Error al cargar')));
     }
 
     return Scaffold(
       appBar: AppBar(title: const Text('Renovar Préstamo')),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Card(
+                color: Colors.orange.shade50,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      const Text('Saldo Pendiente Actual',
+                          style: TextStyle(fontSize: 16)),
+                      const SizedBox(height: 8),
+                      Text(
+                        Formatters.formatMoney(_prestamo!.saldoPendiente),
+                        style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.orange.shade900),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              TextFormField(
+                controller: _abonoController,
+                decoration: const InputDecoration(
+                  labelText: 'Abono Inicial',
+                  prefixText: '\$ ',
+                  helperText: 'Monto a abonar antes de refinanciar',
+                  border: OutlineInputBorder(),
+                ),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                ],
+                onChanged: (_) => _calcularNuevoCapital(),
+                validator: (value) {
+                  if (value == null || value.isEmpty) return 'Requerido';
+                  return null;
+                },
+              ),
+              const SizedBox(height: 24),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.grey.shade300),
+                  borderRadius: BorderRadius.circular(8),
+                ),
                 child: Column(
                   children: [
-                    const Text('Saldo Pendiente Actual',
-                        style: TextStyle(color: Colors.grey)),
-                    Text(
-                      Formatters.formatMoney(prestamo.saldoPendiente),
-                      style: const TextStyle(
-                          fontSize: 32, fontWeight: FontWeight.bold),
-                    ),
+                    _buildRow('Saldo Actual', _prestamo!.saldoPendiente),
+                    const Divider(),
+                    _buildRow(
+                        '(-) Abono',
+                        double.tryParse(_abonoController.text
+                                .replaceAll(RegExp(r'[^0-9.]'), '')) ??
+                            0,
+                        isNegative: true),
+                    const Divider(thickness: 2),
+                    _buildRow('Nuevo Capital', _nuevoCapital, isBold: true),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 24),
-            TextField(
-              controller: _abonoController,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(
-                labelText: 'Abono Inicial',
-                prefixText: '\$ ',
-                errorText: _errorValidacion,
-                helperText:
-                    'Mínimo ${Formatters.formatMoney(AppConstants.MIN_ABONO_RENOVACION)}',
+              const SizedBox(height: 32),
+              BotonGrande(
+                text: 'CONTINUAR RENOVACIÓN',
+                icon: Icons.arrow_forward,
+                backgroundColor: Colors.orange,
+                isLoading: _isProcessing,
+                onPressed: _procesarRenovacion,
               ),
-              onChanged: (_) => _calcularNuevoSaldo(prestamo.saldoPendiente),
-            ),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text('Nuevo Capital a Financiar:',
-                    style: TextStyle(fontSize: 16)),
-                Text(
-                  Formatters.formatMoney(_nuevoSaldo),
-                  style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.blue),
-                ),
-              ],
-            ),
-            const Spacer(),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
-                onPressed: (_errorValidacion == null &&
-                        _abonoController.text.isNotEmpty &&
-                        !provider.isLoading)
-                    ? () => _onRenovar(context, provider)
-                    : null,
-                icon: provider.isLoading
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.autorenew),
-                label: Text(
-                  provider.isLoading ? 'Procesando...' : 'Continuar',
-                  style: const TextStyle(fontSize: 16),
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _buildRow(String label, double amount,
+      {bool isNegative = false, bool isBold = false}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label,
+            style: TextStyle(
+                fontWeight: isBold ? FontWeight.bold : FontWeight.normal)),
+        Text(
+          '${isNegative ? "- " : ""}${Formatters.formatMoney(amount)}',
+          style: TextStyle(
+            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+            color:
+                isNegative ? Colors.red : (isBold ? Colors.blue : Colors.black),
+            fontSize: isBold ? 18 : 16,
+          ),
+        ),
+      ],
     );
   }
 }

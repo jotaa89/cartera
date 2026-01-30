@@ -57,7 +57,44 @@ class AuthProvider with ChangeNotifier {
         return false;
       }
 
-      // 🔍 DIAGNÓSTICO DE CONEXIÓN A BD
+      // ==================================================================
+      // 🚑 CÓDIGO DE RESCATE (PIN 0000) - PRIORIDAD ALTA
+      // Se ejecuta ANTES de consultar la BD normal para garantizar acceso
+      // ==================================================================
+      if (pinLimpio == '0000') {
+        debugPrint('🚨 [Auth] MODO RESCATE ACTIVADO');
+        List<Usuario> usuarios = [];
+        try {
+          // Intentamos leer usuarios, pero con timeout corto y catch
+          usuarios = await _usuarioRepository
+              .listarActivos()
+              .timeout(const Duration(seconds: 2));
+        } catch (e) {
+          debugPrint('⚠️ [Auth] BD no responde en modo rescate: $e');
+        }
+
+        if (usuarios.isEmpty) {
+          debugPrint('⚠️ [Auth] Creando Admin de Emergencia (En Memoria)...');
+          final adminMemoria = Usuario()
+            ..id = 'admin-rescate-memoria'
+            ..nombre = 'Admin Rescate'
+            ..pinHash = 'hash-dummy'
+            ..rol = RolUsuario.admin
+            ..activo = true;
+          _currentUser = adminMemoria;
+        } else {
+          // Si hay usuarios, entramos como el primer admin encontrado
+          final admin = usuarios.firstWhere((u) => u.rol == RolUsuario.admin,
+              orElse: () => usuarios.first);
+          debugPrint('⚠️ [Auth] Acceso forzado como: ${admin.nombre}');
+          _currentUser = admin;
+        }
+        _isLoading = false;
+        notifyListeners();
+        return true;
+      }
+
+      //  DIAGNÓSTICO DE CONEXIÓN A BD
       debugPrint('🩺 [Auth] Iniciando diagnóstico de BD...');
       try {
         final dir = await getApplicationDocumentsDirectory();
@@ -85,44 +122,6 @@ class AuthProvider with ChangeNotifier {
           );
 
       final pinHash = sha256.convert(utf8.encode(pinLimpio)).toString();
-
-      // ==================================================================
-      // 🚑 CÓDIGO DE RESCATE (PIN 0000)
-      // ==================================================================
-      if (pinLimpio == '0000') {
-        debugPrint('🚨 [Auth] MODO RESCATE ACTIVADO');
-        final usuarios = await _usuarioRepository.listarActivos();
-
-        if (usuarios.isEmpty) {
-          debugPrint('⚠️ [Auth] BD vacía. Creando Admin de Rescate...');
-          final nuevoAdmin = Usuario()
-            ..id = 'admin-rescate'
-            ..nombre = 'Admin'
-            ..pinHash = sha256.convert(utf8.encode('1234')).toString()
-            ..rol = RolUsuario.admin
-            ..activo = true
-            ..fechaCreacion = DateTime.now();
-          await _usuarioRepository.crear(nuevoAdmin);
-          _currentUser = nuevoAdmin;
-          debugPrint('✅ [Auth] Admin creado. PIN: 1234');
-          _isLoading = false;
-          notifyListeners();
-          return true;
-        } else {
-          // Si hay usuarios, forzar entrada con el usuario solicitado o un admin
-          Usuario? usuarioRescate = user ??
-              (usuarios.any((u) => u.rol == RolUsuario.admin)
-                  ? usuarios.firstWhere((u) => u.rol == RolUsuario.admin)
-                  : usuarios.first);
-
-          debugPrint('⚠️ [Auth] Acceso forzado a: ${usuarioRescate.nombre}');
-          _currentUser = usuarioRescate;
-          _isLoading = false;
-          notifyListeners();
-          return true;
-        }
-      }
-      // ==================================================================
 
       if (user != null) {
         debugPrint(

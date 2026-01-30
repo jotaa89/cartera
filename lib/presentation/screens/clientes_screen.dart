@@ -7,6 +7,7 @@ import 'package:carteras/presentation/providers/cliente_provider.dart';
 import 'package:carteras/presentation/providers/usuario_provider.dart';
 import 'package:carteras/presentation/widgets/cliente_card.dart';
 import 'package:carteras/presentation/widgets/empty_state_widget.dart';
+import 'package:carteras/presentation/widgets/sync_indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -51,6 +52,39 @@ class _ClientesScreenState extends State<ClientesScreen> {
       appBar: AppBar(
         title: const Text('Clientes'),
         actions: [
+          const SyncIndicator(),
+          Consumer<ClienteProvider>(
+            builder: (context, provider, child) {
+              if (provider.estaDescargando) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 12.0),
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  ),
+                );
+              }
+              return IconButton(
+                icon: const Icon(Icons.cloud_download_outlined),
+                tooltip: 'Descargar datos de la nube',
+                onPressed: () {
+                  final cobradorId = esAdmin
+                      ? _selectedCobradorId
+                      : authProvider.currentUser?.id;
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Descargando clientes...')),
+                  );
+
+                  provider.descargarClientesDesdeNube(cobradorId: cobradorId);
+                },
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.search),
             onPressed: () async {
@@ -259,7 +293,7 @@ class ClienteSearchDelegate extends SearchDelegate<Cliente?> {
         final cliente = provider.clientes[index];
         return ListTile(
           title: Text(cliente.nombre),
-          subtitle: Text(cliente.cedula),
+          subtitle: Text('CC: ${cliente.cedula ?? 'N/A'}'),
           onTap: () {
             Navigator.pushNamed(context, AppRoutes.detalleCliente,
                 arguments: cliente.id);

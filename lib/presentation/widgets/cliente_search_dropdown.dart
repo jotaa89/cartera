@@ -13,6 +13,7 @@ class ClienteSearchDropdown extends StatelessWidget {
     this.initialValue,
     required this.onSelected,
     this.validator,
+    required String cobradorId,
   });
 
   @override
@@ -37,7 +38,7 @@ class ClienteSearchDropdown extends StatelessWidget {
                 return option.nombre
                         .toLowerCase()
                         .contains(textEditingValue.text.toLowerCase()) ||
-                    option.cedula.contains(textEditingValue.text);
+                    option.cedula!.contains(textEditingValue.text);
               });
             },
             onSelected: onSelected,

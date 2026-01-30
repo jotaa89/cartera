@@ -46,6 +46,7 @@ class _DetalleClienteScreenState extends State<DetalleClienteScreen> {
   Widget build(BuildContext context) {
     final authProvider = Provider.of<AuthProvider>(context);
     final isAdmin = authProvider.currentUser?.rol == RolUsuario.admin;
+    final isCobrador = authProvider.currentUser?.rol == RolUsuario.cobrador;
     final clienteProvider = Provider.of<ClienteProvider>(context);
     final prestamoProvider = Provider.of<PrestamoProvider>(context);
     final cliente = clienteProvider.selectedCliente;
@@ -113,7 +114,19 @@ class _DetalleClienteScreenState extends State<DetalleClienteScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              InfoClienteCard(cliente: cliente),
+              InfoClienteCard(
+                cliente: cliente,
+                onTap: isAdmin
+                    ? () async {
+                        await Navigator.pushNamed(
+                          context,
+                          AppRoutes.crearCliente,
+                          arguments: cliente,
+                        );
+                        if (mounted) _loadData();
+                      }
+                    : null,
+              ),
               const SizedBox(height: 24),
               const Text(
                 'Historial de Préstamos',
@@ -162,7 +175,7 @@ class _DetalleClienteScreenState extends State<DetalleClienteScreen> {
           ),
         ),
       ),
-      floatingActionButton: isAdmin
+      floatingActionButton: (isAdmin || isCobrador)
           ? FloatingActionButton.extended(
               onPressed: () {
                 Navigator.pushNamed(

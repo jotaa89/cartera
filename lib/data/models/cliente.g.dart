@@ -22,83 +22,128 @@ const ClienteSchema = CollectionSchema(
       name: r'activo',
       type: IsarType.bool,
     ),
-    r'cedula': PropertySchema(
+    r'barrio': PropertySchema(
       id: 1,
+      name: r'barrio',
+      type: IsarType.string,
+    ),
+    r'cedula': PropertySchema(
+      id: 2,
       name: r'cedula',
       type: IsarType.string,
     ),
+    r'cedulaCodeudor': PropertySchema(
+      id: 3,
+      name: r'cedulaCodeudor',
+      type: IsarType.string,
+    ),
+    r'cedulaCodeudorDorsoUrl': PropertySchema(
+      id: 4,
+      name: r'cedulaCodeudorDorsoUrl',
+      type: IsarType.string,
+    ),
+    r'cedulaCodeudorFrenteUrl': PropertySchema(
+      id: 5,
+      name: r'cedulaCodeudorFrenteUrl',
+      type: IsarType.string,
+    ),
+    r'cedulaDorsoUrl': PropertySchema(
+      id: 6,
+      name: r'cedulaDorsoUrl',
+      type: IsarType.string,
+    ),
+    r'cedulaFrenteUrl': PropertySchema(
+      id: 7,
+      name: r'cedulaFrenteUrl',
+      type: IsarType.string,
+    ),
     r'cobradorId': PropertySchema(
-      id: 2,
+      id: 8,
       name: r'cobradorId',
       type: IsarType.string,
     ),
     r'codigo': PropertySchema(
-      id: 3,
+      id: 9,
       name: r'codigo',
       type: IsarType.string,
     ),
     r'direccion': PropertySchema(
-      id: 4,
+      id: 10,
       name: r'direccion',
       type: IsarType.string,
     ),
     r'fechaCreacion': PropertySchema(
-      id: 5,
+      id: 11,
       name: r'fechaCreacion',
       type: IsarType.dateTime,
     ),
-    r'fotoPath': PropertySchema(
-      id: 6,
-      name: r'fotoPath',
-      type: IsarType.string,
-    ),
     r'id': PropertySchema(
-      id: 7,
+      id: 12,
       name: r'id',
       type: IsarType.string,
     ),
     r'nombre': PropertySchema(
-      id: 8,
+      id: 13,
       name: r'nombre',
       type: IsarType.string,
     ),
+    r'nombreCodeudor': PropertySchema(
+      id: 14,
+      name: r'nombreCodeudor',
+      type: IsarType.string,
+    ),
+    r'nombreReferencia1': PropertySchema(
+      id: 15,
+      name: r'nombreReferencia1',
+      type: IsarType.string,
+    ),
+    r'nombreReferencia2': PropertySchema(
+      id: 16,
+      name: r'nombreReferencia2',
+      type: IsarType.string,
+    ),
     r'observaciones': PropertySchema(
-      id: 9,
+      id: 17,
       name: r'observaciones',
       type: IsarType.string,
     ),
-    r'ref1Nombre': PropertySchema(
-      id: 10,
-      name: r'ref1Nombre',
-      type: IsarType.string,
-    ),
-    r'ref1Tel': PropertySchema(
-      id: 11,
-      name: r'ref1Tel',
-      type: IsarType.string,
-    ),
-    r'ref2Nombre': PropertySchema(
-      id: 12,
-      name: r'ref2Nombre',
-      type: IsarType.string,
-    ),
-    r'ref2Tel': PropertySchema(
-      id: 13,
-      name: r'ref2Tel',
-      type: IsarType.string,
-    ),
-    r'sector': PropertySchema(
-      id: 14,
-      name: r'sector',
-      type: IsarType.string,
-    ),
     r'telefono': PropertySchema(
-      id: 15,
+      id: 18,
       name: r'telefono',
       type: IsarType.string,
     ),
+    r'telefonoCodeudor': PropertySchema(
+      id: 19,
+      name: r'telefonoCodeudor',
+      type: IsarType.string,
+    ),
+    r'telefonoReferencia1': PropertySchema(
+      id: 20,
+      name: r'telefonoReferencia1',
+      type: IsarType.string,
+    ),
+    r'telefonoReferencia2': PropertySchema(
+      id: 21,
+      name: r'telefonoReferencia2',
+      type: IsarType.string,
+    ),
+    r'tieneCodeudor': PropertySchema(
+      id: 22,
+      name: r'tieneCodeudor',
+      type: IsarType.bool,
+    ),
+    r'tieneFotosObligatorias': PropertySchema(
+      id: 23,
+      name: r'tieneFotosObligatorias',
+      type: IsarType.bool,
+    ),
+    r'tieneReferencias': PropertySchema(
+      id: 24,
+      name: r'tieneReferencias',
+      type: IsarType.bool,
+    ),
     r'ultimaActualizacion': PropertySchema(
-      id: 16,
+      id: 25,
       name: r'ultimaActualizacion',
       type: IsarType.dateTime,
     )
@@ -161,19 +206,6 @@ const ClienteSchema = CollectionSchema(
         )
       ],
     ),
-    r'telefono': IndexSchema(
-      id: -6670340800286004441,
-      name: r'telefono',
-      unique: false,
-      replace: false,
-      properties: [
-        IndexPropertySchema(
-          name: r'telefono',
-          type: IndexType.hash,
-          caseSensitive: true,
-        )
-      ],
-    ),
     r'cobradorId': IndexSchema(
       id: 4235954768282383728,
       name: r'cobradorId',
@@ -217,30 +249,86 @@ int _clienteEstimateSize(
   Map<Type, List<int>> allOffsets,
 ) {
   var bytesCount = offsets.last;
+  bytesCount += 3 + object.barrio.length * 3;
   bytesCount += 3 + object.cedula.length * 3;
-  bytesCount += 3 + object.cobradorId.length * 3;
-  bytesCount += 3 + object.codigo.length * 3;
-  bytesCount += 3 + object.direccion.length * 3;
   {
-    final value = object.fotoPath;
+    final value = object.cedulaCodeudor;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
     }
   }
+  {
+    final value = object.cedulaCodeudorDorsoUrl;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.cedulaCodeudorFrenteUrl;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.cedulaDorsoUrl;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.cedulaFrenteUrl;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  bytesCount += 3 + object.cobradorId.length * 3;
+  bytesCount += 3 + object.codigo.length * 3;
+  bytesCount += 3 + object.direccion.length * 3;
   bytesCount += 3 + object.id.length * 3;
   bytesCount += 3 + object.nombre.length * 3;
+  {
+    final value = object.nombreCodeudor;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.nombreReferencia1;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.nombreReferencia2;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   {
     final value = object.observaciones;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
     }
   }
-  bytesCount += 3 + object.ref1Nombre.length * 3;
-  bytesCount += 3 + object.ref1Tel.length * 3;
-  bytesCount += 3 + object.ref2Nombre.length * 3;
-  bytesCount += 3 + object.ref2Tel.length * 3;
-  bytesCount += 3 + object.sector.length * 3;
   bytesCount += 3 + object.telefono.length * 3;
+  {
+    final value = object.telefonoCodeudor;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.telefonoReferencia1;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.telefonoReferencia2;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   return bytesCount;
 }
 
@@ -251,22 +339,31 @@ void _clienteSerialize(
   Map<Type, List<int>> allOffsets,
 ) {
   writer.writeBool(offsets[0], object.activo);
-  writer.writeString(offsets[1], object.cedula);
-  writer.writeString(offsets[2], object.cobradorId);
-  writer.writeString(offsets[3], object.codigo);
-  writer.writeString(offsets[4], object.direccion);
-  writer.writeDateTime(offsets[5], object.fechaCreacion);
-  writer.writeString(offsets[6], object.fotoPath);
-  writer.writeString(offsets[7], object.id);
-  writer.writeString(offsets[8], object.nombre);
-  writer.writeString(offsets[9], object.observaciones);
-  writer.writeString(offsets[10], object.ref1Nombre);
-  writer.writeString(offsets[11], object.ref1Tel);
-  writer.writeString(offsets[12], object.ref2Nombre);
-  writer.writeString(offsets[13], object.ref2Tel);
-  writer.writeString(offsets[14], object.sector);
-  writer.writeString(offsets[15], object.telefono);
-  writer.writeDateTime(offsets[16], object.ultimaActualizacion);
+  writer.writeString(offsets[1], object.barrio);
+  writer.writeString(offsets[2], object.cedula);
+  writer.writeString(offsets[3], object.cedulaCodeudor);
+  writer.writeString(offsets[4], object.cedulaCodeudorDorsoUrl);
+  writer.writeString(offsets[5], object.cedulaCodeudorFrenteUrl);
+  writer.writeString(offsets[6], object.cedulaDorsoUrl);
+  writer.writeString(offsets[7], object.cedulaFrenteUrl);
+  writer.writeString(offsets[8], object.cobradorId);
+  writer.writeString(offsets[9], object.codigo);
+  writer.writeString(offsets[10], object.direccion);
+  writer.writeDateTime(offsets[11], object.fechaCreacion);
+  writer.writeString(offsets[12], object.id);
+  writer.writeString(offsets[13], object.nombre);
+  writer.writeString(offsets[14], object.nombreCodeudor);
+  writer.writeString(offsets[15], object.nombreReferencia1);
+  writer.writeString(offsets[16], object.nombreReferencia2);
+  writer.writeString(offsets[17], object.observaciones);
+  writer.writeString(offsets[18], object.telefono);
+  writer.writeString(offsets[19], object.telefonoCodeudor);
+  writer.writeString(offsets[20], object.telefonoReferencia1);
+  writer.writeString(offsets[21], object.telefonoReferencia2);
+  writer.writeBool(offsets[22], object.tieneCodeudor);
+  writer.writeBool(offsets[23], object.tieneFotosObligatorias);
+  writer.writeBool(offsets[24], object.tieneReferencias);
+  writer.writeDateTime(offsets[25], object.ultimaActualizacion);
 }
 
 Cliente _clienteDeserialize(
@@ -277,23 +374,29 @@ Cliente _clienteDeserialize(
 ) {
   final object = Cliente(
     activo: reader.readBoolOrNull(offsets[0]) ?? true,
-    cedula: reader.readStringOrNull(offsets[1]) ?? '',
-    direccion: reader.readStringOrNull(offsets[4]) ?? '',
-    nombre: reader.readStringOrNull(offsets[8]) ?? '',
-    observaciones: reader.readStringOrNull(offsets[9]),
-    ref1Nombre: reader.readStringOrNull(offsets[10]) ?? '',
-    ref1Tel: reader.readStringOrNull(offsets[11]) ?? '',
-    ref2Nombre: reader.readStringOrNull(offsets[12]) ?? '',
-    ref2Tel: reader.readStringOrNull(offsets[13]) ?? '',
-    sector: reader.readStringOrNull(offsets[14]) ?? '',
-    telefono: reader.readStringOrNull(offsets[15]) ?? '',
+    barrio: reader.readStringOrNull(offsets[1]) ?? '',
+    cedula: reader.readStringOrNull(offsets[2]) ?? '',
+    direccion: reader.readStringOrNull(offsets[10]) ?? '',
+    nombre: reader.readStringOrNull(offsets[13]) ?? '',
+    observaciones: reader.readStringOrNull(offsets[17]),
+    telefono: reader.readStringOrNull(offsets[18]) ?? '',
   );
-  object.cobradorId = reader.readString(offsets[2]);
-  object.codigo = reader.readString(offsets[3]);
-  object.fechaCreacion = reader.readDateTime(offsets[5]);
-  object.fotoPath = reader.readStringOrNull(offsets[6]);
-  object.id = reader.readString(offsets[7]);
-  object.ultimaActualizacion = reader.readDateTimeOrNull(offsets[16]);
+  object.cedulaCodeudor = reader.readStringOrNull(offsets[3]);
+  object.cedulaCodeudorDorsoUrl = reader.readStringOrNull(offsets[4]);
+  object.cedulaCodeudorFrenteUrl = reader.readStringOrNull(offsets[5]);
+  object.cedulaDorsoUrl = reader.readStringOrNull(offsets[6]);
+  object.cedulaFrenteUrl = reader.readStringOrNull(offsets[7]);
+  object.cobradorId = reader.readString(offsets[8]);
+  object.codigo = reader.readString(offsets[9]);
+  object.fechaCreacion = reader.readDateTime(offsets[11]);
+  object.id = reader.readString(offsets[12]);
+  object.nombreCodeudor = reader.readStringOrNull(offsets[14]);
+  object.nombreReferencia1 = reader.readStringOrNull(offsets[15]);
+  object.nombreReferencia2 = reader.readStringOrNull(offsets[16]);
+  object.telefonoCodeudor = reader.readStringOrNull(offsets[19]);
+  object.telefonoReferencia1 = reader.readStringOrNull(offsets[20]);
+  object.telefonoReferencia2 = reader.readStringOrNull(offsets[21]);
+  object.ultimaActualizacion = reader.readDateTimeOrNull(offsets[25]);
   return object;
 }
 
@@ -309,34 +412,52 @@ P _clienteDeserializeProp<P>(
     case 1:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 2:
-      return (reader.readString(offset)) as P;
-    case 3:
-      return (reader.readString(offset)) as P;
-    case 4:
       return (reader.readStringOrNull(offset) ?? '') as P;
+    case 3:
+      return (reader.readStringOrNull(offset)) as P;
+    case 4:
+      return (reader.readStringOrNull(offset)) as P;
     case 5:
-      return (reader.readDateTime(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 6:
       return (reader.readStringOrNull(offset)) as P;
     case 7:
-      return (reader.readString(offset)) as P;
-    case 8:
-      return (reader.readStringOrNull(offset) ?? '') as P;
-    case 9:
       return (reader.readStringOrNull(offset)) as P;
+    case 8:
+      return (reader.readString(offset)) as P;
+    case 9:
+      return (reader.readString(offset)) as P;
     case 10:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 11:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readDateTime(offset)) as P;
     case 12:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readString(offset)) as P;
     case 13:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 14:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 15:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 16:
+      return (reader.readStringOrNull(offset)) as P;
+    case 17:
+      return (reader.readStringOrNull(offset)) as P;
+    case 18:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 19:
+      return (reader.readStringOrNull(offset)) as P;
+    case 20:
+      return (reader.readStringOrNull(offset)) as P;
+    case 21:
+      return (reader.readStringOrNull(offset)) as P;
+    case 22:
+      return (reader.readBool(offset)) as P;
+    case 23:
+      return (reader.readBool(offset)) as P;
+    case 24:
+      return (reader.readBool(offset)) as P;
+    case 25:
       return (reader.readDateTimeOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -769,51 +890,6 @@ extension ClienteQueryWhere on QueryBuilder<Cliente, Cliente, QWhereClause> {
     });
   }
 
-  QueryBuilder<Cliente, Cliente, QAfterWhereClause> telefonoEqualTo(
-      String telefono) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addWhereClause(IndexWhereClause.equalTo(
-        indexName: r'telefono',
-        value: [telefono],
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterWhereClause> telefonoNotEqualTo(
-      String telefono) {
-    return QueryBuilder.apply(this, (query) {
-      if (query.whereSort == Sort.asc) {
-        return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'telefono',
-              lower: [],
-              upper: [telefono],
-              includeUpper: false,
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'telefono',
-              lower: [telefono],
-              includeLower: false,
-              upper: [],
-            ));
-      } else {
-        return query
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'telefono',
-              lower: [telefono],
-              includeLower: false,
-              upper: [],
-            ))
-            .addWhereClause(IndexWhereClause.between(
-              indexName: r'telefono',
-              lower: [],
-              upper: [telefono],
-              includeUpper: false,
-            ));
-      }
-    });
-  }
-
   QueryBuilder<Cliente, Cliente, QAfterWhereClause> cobradorIdEqualTo(
       String cobradorId) {
     return QueryBuilder.apply(this, (query) {
@@ -868,6 +944,136 @@ extension ClienteQueryFilter
       return query.addFilterCondition(FilterCondition.equalTo(
         property: r'activo',
         value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> barrioEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'barrio',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> barrioGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'barrio',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> barrioLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'barrio',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> barrioBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'barrio',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> barrioStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'barrio',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> barrioEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'barrio',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> barrioContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'barrio',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> barrioMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'barrio',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> barrioIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'barrio',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> barrioIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'barrio',
+        value: '',
       ));
     });
   }
@@ -997,6 +1203,772 @@ extension ClienteQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.greaterThan(
         property: r'cedula',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaCodeudorIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'cedulaCodeudor',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'cedulaCodeudor',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaCodeudorEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'cedulaCodeudor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'cedulaCodeudor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaCodeudorLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'cedulaCodeudor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaCodeudorBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'cedulaCodeudor',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'cedulaCodeudor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaCodeudorEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'cedulaCodeudor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaCodeudorContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'cedulaCodeudor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaCodeudorMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'cedulaCodeudor',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'cedulaCodeudor',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'cedulaCodeudor',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorDorsoUrlIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'cedulaCodeudorDorsoUrl',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorDorsoUrlIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'cedulaCodeudorDorsoUrl',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorDorsoUrlEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'cedulaCodeudorDorsoUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorDorsoUrlGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'cedulaCodeudorDorsoUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorDorsoUrlLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'cedulaCodeudorDorsoUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorDorsoUrlBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'cedulaCodeudorDorsoUrl',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorDorsoUrlStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'cedulaCodeudorDorsoUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorDorsoUrlEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'cedulaCodeudorDorsoUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorDorsoUrlContains(String value,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'cedulaCodeudorDorsoUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorDorsoUrlMatches(String pattern,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'cedulaCodeudorDorsoUrl',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorDorsoUrlIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'cedulaCodeudorDorsoUrl',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorDorsoUrlIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'cedulaCodeudorDorsoUrl',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorFrenteUrlIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'cedulaCodeudorFrenteUrl',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorFrenteUrlIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'cedulaCodeudorFrenteUrl',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorFrenteUrlEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'cedulaCodeudorFrenteUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorFrenteUrlGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'cedulaCodeudorFrenteUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorFrenteUrlLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'cedulaCodeudorFrenteUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorFrenteUrlBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'cedulaCodeudorFrenteUrl',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorFrenteUrlStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'cedulaCodeudorFrenteUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorFrenteUrlEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'cedulaCodeudorFrenteUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorFrenteUrlContains(String value,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'cedulaCodeudorFrenteUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorFrenteUrlMatches(String pattern,
+          {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'cedulaCodeudorFrenteUrl',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorFrenteUrlIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'cedulaCodeudorFrenteUrl',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaCodeudorFrenteUrlIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'cedulaCodeudorFrenteUrl',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaDorsoUrlIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'cedulaDorsoUrl',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaDorsoUrlIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'cedulaDorsoUrl',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaDorsoUrlEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'cedulaDorsoUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaDorsoUrlGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'cedulaDorsoUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaDorsoUrlLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'cedulaDorsoUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaDorsoUrlBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'cedulaDorsoUrl',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaDorsoUrlStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'cedulaDorsoUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaDorsoUrlEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'cedulaDorsoUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaDorsoUrlContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'cedulaDorsoUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaDorsoUrlMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'cedulaDorsoUrl',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaDorsoUrlIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'cedulaDorsoUrl',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaDorsoUrlIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'cedulaDorsoUrl',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaFrenteUrlIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'cedulaFrenteUrl',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaFrenteUrlIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'cedulaFrenteUrl',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaFrenteUrlEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'cedulaFrenteUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaFrenteUrlGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'cedulaFrenteUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaFrenteUrlLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'cedulaFrenteUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaFrenteUrlBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'cedulaFrenteUrl',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaFrenteUrlStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'cedulaFrenteUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaFrenteUrlEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'cedulaFrenteUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaFrenteUrlContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'cedulaFrenteUrl',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> cedulaFrenteUrlMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'cedulaFrenteUrl',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaFrenteUrlIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'cedulaFrenteUrl',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      cedulaFrenteUrlIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'cedulaFrenteUrl',
         value: '',
       ));
     });
@@ -1446,152 +2418,6 @@ extension ClienteQueryFilter
     });
   }
 
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> fotoPathIsNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'fotoPath',
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> fotoPathIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'fotoPath',
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> fotoPathEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'fotoPath',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> fotoPathGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'fotoPath',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> fotoPathLessThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'fotoPath',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> fotoPathBetween(
-    String? lower,
-    String? upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'fotoPath',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> fotoPathStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'fotoPath',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> fotoPathEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'fotoPath',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> fotoPathContains(
-      String value,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'fotoPath',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> fotoPathMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'fotoPath',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> fotoPathIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'fotoPath',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> fotoPathIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'fotoPath',
-        value: '',
-      ));
-    });
-  }
-
   QueryBuilder<Cliente, Cliente, QAfterFilterCondition> idEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -1904,6 +2730,465 @@ extension ClienteQueryFilter
     });
   }
 
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> nombreCodeudorIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'nombreCodeudor',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreCodeudorIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'nombreCodeudor',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> nombreCodeudorEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'nombreCodeudor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreCodeudorGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'nombreCodeudor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> nombreCodeudorLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'nombreCodeudor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> nombreCodeudorBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'nombreCodeudor',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreCodeudorStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'nombreCodeudor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> nombreCodeudorEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'nombreCodeudor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> nombreCodeudorContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'nombreCodeudor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> nombreCodeudorMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'nombreCodeudor',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreCodeudorIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'nombreCodeudor',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreCodeudorIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'nombreCodeudor',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia1IsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'nombreReferencia1',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia1IsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'nombreReferencia1',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia1EqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'nombreReferencia1',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia1GreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'nombreReferencia1',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia1LessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'nombreReferencia1',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia1Between(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'nombreReferencia1',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia1StartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'nombreReferencia1',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia1EndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'nombreReferencia1',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia1Contains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'nombreReferencia1',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia1Matches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'nombreReferencia1',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia1IsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'nombreReferencia1',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia1IsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'nombreReferencia1',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia2IsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'nombreReferencia2',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia2IsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'nombreReferencia2',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia2EqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'nombreReferencia2',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia2GreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'nombreReferencia2',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia2LessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'nombreReferencia2',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia2Between(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'nombreReferencia2',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia2StartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'nombreReferencia2',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia2EndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'nombreReferencia2',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia2Contains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'nombreReferencia2',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia2Matches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'nombreReferencia2',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia2IsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'nombreReferencia2',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      nombreReferencia2IsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'nombreReferencia2',
+        value: '',
+      ));
+    });
+  }
+
   QueryBuilder<Cliente, Cliente, QAfterFilterCondition> observacionesIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNull(
@@ -2053,656 +3338,6 @@ extension ClienteQueryFilter
     });
   }
 
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1NombreEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'ref1Nombre',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1NombreGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'ref1Nombre',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1NombreLessThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'ref1Nombre',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1NombreBetween(
-    String lower,
-    String upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'ref1Nombre',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1NombreStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'ref1Nombre',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1NombreEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'ref1Nombre',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1NombreContains(
-      String value,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'ref1Nombre',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1NombreMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'ref1Nombre',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1NombreIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'ref1Nombre',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1NombreIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'ref1Nombre',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1TelEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'ref1Tel',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1TelGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'ref1Tel',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1TelLessThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'ref1Tel',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1TelBetween(
-    String lower,
-    String upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'ref1Tel',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1TelStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'ref1Tel',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1TelEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'ref1Tel',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1TelContains(
-      String value,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'ref1Tel',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1TelMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'ref1Tel',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1TelIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'ref1Tel',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref1TelIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'ref1Tel',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2NombreEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'ref2Nombre',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2NombreGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'ref2Nombre',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2NombreLessThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'ref2Nombre',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2NombreBetween(
-    String lower,
-    String upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'ref2Nombre',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2NombreStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'ref2Nombre',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2NombreEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'ref2Nombre',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2NombreContains(
-      String value,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'ref2Nombre',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2NombreMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'ref2Nombre',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2NombreIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'ref2Nombre',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2NombreIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'ref2Nombre',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2TelEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'ref2Tel',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2TelGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'ref2Tel',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2TelLessThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'ref2Tel',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2TelBetween(
-    String lower,
-    String upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'ref2Tel',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2TelStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'ref2Tel',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2TelEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'ref2Tel',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2TelContains(
-      String value,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'ref2Tel',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2TelMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'ref2Tel',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2TelIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'ref2Tel',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> ref2TelIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'ref2Tel',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> sectorEqualTo(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'sector',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> sectorGreaterThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'sector',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> sectorLessThan(
-    String value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'sector',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> sectorBetween(
-    String lower,
-    String upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'sector',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> sectorStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'sector',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> sectorEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'sector',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> sectorContains(
-      String value,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'sector',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> sectorMatches(
-      String pattern,
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'sector',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> sectorIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'sector',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> sectorIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'sector',
-        value: '',
-      ));
-    });
-  }
-
   QueryBuilder<Cliente, Cliente, QAfterFilterCondition> telefonoEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -2829,6 +3464,497 @@ extension ClienteQueryFilter
       return query.addFilterCondition(FilterCondition.greaterThan(
         property: r'telefono',
         value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoCodeudorIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'telefonoCodeudor',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoCodeudorIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'telefonoCodeudor',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> telefonoCodeudorEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'telefonoCodeudor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoCodeudorGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'telefonoCodeudor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoCodeudorLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'telefonoCodeudor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> telefonoCodeudorBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'telefonoCodeudor',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoCodeudorStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'telefonoCodeudor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoCodeudorEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'telefonoCodeudor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoCodeudorContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'telefonoCodeudor',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> telefonoCodeudorMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'telefonoCodeudor',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoCodeudorIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'telefonoCodeudor',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoCodeudorIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'telefonoCodeudor',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia1IsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'telefonoReferencia1',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia1IsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'telefonoReferencia1',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia1EqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'telefonoReferencia1',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia1GreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'telefonoReferencia1',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia1LessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'telefonoReferencia1',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia1Between(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'telefonoReferencia1',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia1StartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'telefonoReferencia1',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia1EndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'telefonoReferencia1',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia1Contains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'telefonoReferencia1',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia1Matches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'telefonoReferencia1',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia1IsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'telefonoReferencia1',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia1IsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'telefonoReferencia1',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia2IsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'telefonoReferencia2',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia2IsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'telefonoReferencia2',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia2EqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'telefonoReferencia2',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia2GreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'telefonoReferencia2',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia2LessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'telefonoReferencia2',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia2Between(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'telefonoReferencia2',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia2StartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'telefonoReferencia2',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia2EndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'telefonoReferencia2',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia2Contains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'telefonoReferencia2',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia2Matches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'telefonoReferencia2',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia2IsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'telefonoReferencia2',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      telefonoReferencia2IsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'telefonoReferencia2',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> tieneCodeudorEqualTo(
+      bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'tieneCodeudor',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition>
+      tieneFotosObligatoriasEqualTo(bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'tieneFotosObligatorias',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterFilterCondition> tieneReferenciasEqualTo(
+      bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'tieneReferencias',
+        value: value,
       ));
     });
   }
@@ -3042,6 +4168,18 @@ extension ClienteQuerySortBy on QueryBuilder<Cliente, Cliente, QSortBy> {
     });
   }
 
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByBarrio() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'barrio', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByBarrioDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'barrio', Sort.desc);
+    });
+  }
+
   QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByCedula() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cedula', Sort.asc);
@@ -3051,6 +4189,68 @@ extension ClienteQuerySortBy on QueryBuilder<Cliente, Cliente, QSortBy> {
   QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByCedulaDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cedula', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByCedulaCodeudor() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaCodeudor', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByCedulaCodeudorDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaCodeudor', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByCedulaCodeudorDorsoUrl() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaCodeudorDorsoUrl', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy>
+      sortByCedulaCodeudorDorsoUrlDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaCodeudorDorsoUrl', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByCedulaCodeudorFrenteUrl() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaCodeudorFrenteUrl', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy>
+      sortByCedulaCodeudorFrenteUrlDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaCodeudorFrenteUrl', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByCedulaDorsoUrl() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaDorsoUrl', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByCedulaDorsoUrlDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaDorsoUrl', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByCedulaFrenteUrl() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaFrenteUrl', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByCedulaFrenteUrlDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaFrenteUrl', Sort.desc);
     });
   }
 
@@ -3102,18 +4302,6 @@ extension ClienteQuerySortBy on QueryBuilder<Cliente, Cliente, QSortBy> {
     });
   }
 
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByFotoPath() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'fotoPath', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByFotoPathDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'fotoPath', Sort.desc);
-    });
-  }
-
   QueryBuilder<Cliente, Cliente, QAfterSortBy> sortById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
@@ -3138,6 +4326,42 @@ extension ClienteQuerySortBy on QueryBuilder<Cliente, Cliente, QSortBy> {
     });
   }
 
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByNombreCodeudor() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'nombreCodeudor', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByNombreCodeudorDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'nombreCodeudor', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByNombreReferencia1() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'nombreReferencia1', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByNombreReferencia1Desc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'nombreReferencia1', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByNombreReferencia2() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'nombreReferencia2', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByNombreReferencia2Desc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'nombreReferencia2', Sort.desc);
+    });
+  }
+
   QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByObservaciones() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'observaciones', Sort.asc);
@@ -3150,66 +4374,6 @@ extension ClienteQuerySortBy on QueryBuilder<Cliente, Cliente, QSortBy> {
     });
   }
 
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByRef1Nombre() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'ref1Nombre', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByRef1NombreDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'ref1Nombre', Sort.desc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByRef1Tel() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'ref1Tel', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByRef1TelDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'ref1Tel', Sort.desc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByRef2Nombre() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'ref2Nombre', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByRef2NombreDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'ref2Nombre', Sort.desc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByRef2Tel() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'ref2Tel', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByRef2TelDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'ref2Tel', Sort.desc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortBySector() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'sector', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortBySectorDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'sector', Sort.desc);
-    });
-  }
-
   QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByTelefono() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'telefono', Sort.asc);
@@ -3219,6 +4383,79 @@ extension ClienteQuerySortBy on QueryBuilder<Cliente, Cliente, QSortBy> {
   QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByTelefonoDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'telefono', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByTelefonoCodeudor() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'telefonoCodeudor', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByTelefonoCodeudorDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'telefonoCodeudor', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByTelefonoReferencia1() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'telefonoReferencia1', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByTelefonoReferencia1Desc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'telefonoReferencia1', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByTelefonoReferencia2() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'telefonoReferencia2', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByTelefonoReferencia2Desc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'telefonoReferencia2', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByTieneCodeudor() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tieneCodeudor', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByTieneCodeudorDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tieneCodeudor', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByTieneFotosObligatorias() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tieneFotosObligatorias', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy>
+      sortByTieneFotosObligatoriasDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tieneFotosObligatorias', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByTieneReferencias() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tieneReferencias', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> sortByTieneReferenciasDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tieneReferencias', Sort.desc);
     });
   }
 
@@ -3249,6 +4486,18 @@ extension ClienteQuerySortThenBy
     });
   }
 
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByBarrio() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'barrio', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByBarrioDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'barrio', Sort.desc);
+    });
+  }
+
   QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByCedula() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cedula', Sort.asc);
@@ -3258,6 +4507,68 @@ extension ClienteQuerySortThenBy
   QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByCedulaDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'cedula', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByCedulaCodeudor() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaCodeudor', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByCedulaCodeudorDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaCodeudor', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByCedulaCodeudorDorsoUrl() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaCodeudorDorsoUrl', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy>
+      thenByCedulaCodeudorDorsoUrlDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaCodeudorDorsoUrl', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByCedulaCodeudorFrenteUrl() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaCodeudorFrenteUrl', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy>
+      thenByCedulaCodeudorFrenteUrlDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaCodeudorFrenteUrl', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByCedulaDorsoUrl() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaDorsoUrl', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByCedulaDorsoUrlDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaDorsoUrl', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByCedulaFrenteUrl() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaFrenteUrl', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByCedulaFrenteUrlDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'cedulaFrenteUrl', Sort.desc);
     });
   }
 
@@ -3309,18 +4620,6 @@ extension ClienteQuerySortThenBy
     });
   }
 
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByFotoPath() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'fotoPath', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByFotoPathDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'fotoPath', Sort.desc);
-    });
-  }
-
   QueryBuilder<Cliente, Cliente, QAfterSortBy> thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
@@ -3357,6 +4656,42 @@ extension ClienteQuerySortThenBy
     });
   }
 
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByNombreCodeudor() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'nombreCodeudor', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByNombreCodeudorDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'nombreCodeudor', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByNombreReferencia1() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'nombreReferencia1', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByNombreReferencia1Desc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'nombreReferencia1', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByNombreReferencia2() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'nombreReferencia2', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByNombreReferencia2Desc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'nombreReferencia2', Sort.desc);
+    });
+  }
+
   QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByObservaciones() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'observaciones', Sort.asc);
@@ -3369,66 +4704,6 @@ extension ClienteQuerySortThenBy
     });
   }
 
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByRef1Nombre() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'ref1Nombre', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByRef1NombreDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'ref1Nombre', Sort.desc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByRef1Tel() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'ref1Tel', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByRef1TelDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'ref1Tel', Sort.desc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByRef2Nombre() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'ref2Nombre', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByRef2NombreDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'ref2Nombre', Sort.desc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByRef2Tel() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'ref2Tel', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByRef2TelDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'ref2Tel', Sort.desc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenBySector() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'sector', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenBySectorDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'sector', Sort.desc);
-    });
-  }
-
   QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByTelefono() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'telefono', Sort.asc);
@@ -3438,6 +4713,79 @@ extension ClienteQuerySortThenBy
   QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByTelefonoDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'telefono', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByTelefonoCodeudor() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'telefonoCodeudor', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByTelefonoCodeudorDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'telefonoCodeudor', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByTelefonoReferencia1() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'telefonoReferencia1', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByTelefonoReferencia1Desc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'telefonoReferencia1', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByTelefonoReferencia2() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'telefonoReferencia2', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByTelefonoReferencia2Desc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'telefonoReferencia2', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByTieneCodeudor() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tieneCodeudor', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByTieneCodeudorDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tieneCodeudor', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByTieneFotosObligatorias() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tieneFotosObligatorias', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy>
+      thenByTieneFotosObligatoriasDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tieneFotosObligatorias', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByTieneReferencias() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tieneReferencias', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QAfterSortBy> thenByTieneReferenciasDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'tieneReferencias', Sort.desc);
     });
   }
 
@@ -3462,10 +4810,57 @@ extension ClienteQueryWhereDistinct
     });
   }
 
+  QueryBuilder<Cliente, Cliente, QDistinct> distinctByBarrio(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'barrio', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<Cliente, Cliente, QDistinct> distinctByCedula(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'cedula', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QDistinct> distinctByCedulaCodeudor(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'cedulaCodeudor',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QDistinct> distinctByCedulaCodeudorDorsoUrl(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'cedulaCodeudorDorsoUrl',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QDistinct> distinctByCedulaCodeudorFrenteUrl(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'cedulaCodeudorFrenteUrl',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QDistinct> distinctByCedulaDorsoUrl(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'cedulaDorsoUrl',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QDistinct> distinctByCedulaFrenteUrl(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'cedulaFrenteUrl',
+          caseSensitive: caseSensitive);
     });
   }
 
@@ -3496,13 +4891,6 @@ extension ClienteQueryWhereDistinct
     });
   }
 
-  QueryBuilder<Cliente, Cliente, QDistinct> distinctByFotoPath(
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'fotoPath', caseSensitive: caseSensitive);
-    });
-  }
-
   QueryBuilder<Cliente, Cliente, QDistinct> distinctById(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -3517,6 +4905,30 @@ extension ClienteQueryWhereDistinct
     });
   }
 
+  QueryBuilder<Cliente, Cliente, QDistinct> distinctByNombreCodeudor(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'nombreCodeudor',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QDistinct> distinctByNombreReferencia1(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'nombreReferencia1',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QDistinct> distinctByNombreReferencia2(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'nombreReferencia2',
+          caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<Cliente, Cliente, QDistinct> distinctByObservaciones(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -3525,45 +4937,52 @@ extension ClienteQueryWhereDistinct
     });
   }
 
-  QueryBuilder<Cliente, Cliente, QDistinct> distinctByRef1Nombre(
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'ref1Nombre', caseSensitive: caseSensitive);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QDistinct> distinctByRef1Tel(
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'ref1Tel', caseSensitive: caseSensitive);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QDistinct> distinctByRef2Nombre(
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'ref2Nombre', caseSensitive: caseSensitive);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QDistinct> distinctByRef2Tel(
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'ref2Tel', caseSensitive: caseSensitive);
-    });
-  }
-
-  QueryBuilder<Cliente, Cliente, QDistinct> distinctBySector(
-      {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'sector', caseSensitive: caseSensitive);
-    });
-  }
-
   QueryBuilder<Cliente, Cliente, QDistinct> distinctByTelefono(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'telefono', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QDistinct> distinctByTelefonoCodeudor(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'telefonoCodeudor',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QDistinct> distinctByTelefonoReferencia1(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'telefonoReferencia1',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QDistinct> distinctByTelefonoReferencia2(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'telefonoReferencia2',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QDistinct> distinctByTieneCodeudor() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'tieneCodeudor');
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QDistinct> distinctByTieneFotosObligatorias() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'tieneFotosObligatorias');
+    });
+  }
+
+  QueryBuilder<Cliente, Cliente, QDistinct> distinctByTieneReferencias() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'tieneReferencias');
     });
   }
 
@@ -3588,9 +5007,47 @@ extension ClienteQueryProperty
     });
   }
 
+  QueryBuilder<Cliente, String, QQueryOperations> barrioProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'barrio');
+    });
+  }
+
   QueryBuilder<Cliente, String, QQueryOperations> cedulaProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'cedula');
+    });
+  }
+
+  QueryBuilder<Cliente, String?, QQueryOperations> cedulaCodeudorProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'cedulaCodeudor');
+    });
+  }
+
+  QueryBuilder<Cliente, String?, QQueryOperations>
+      cedulaCodeudorDorsoUrlProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'cedulaCodeudorDorsoUrl');
+    });
+  }
+
+  QueryBuilder<Cliente, String?, QQueryOperations>
+      cedulaCodeudorFrenteUrlProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'cedulaCodeudorFrenteUrl');
+    });
+  }
+
+  QueryBuilder<Cliente, String?, QQueryOperations> cedulaDorsoUrlProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'cedulaDorsoUrl');
+    });
+  }
+
+  QueryBuilder<Cliente, String?, QQueryOperations> cedulaFrenteUrlProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'cedulaFrenteUrl');
     });
   }
 
@@ -3618,12 +5075,6 @@ extension ClienteQueryProperty
     });
   }
 
-  QueryBuilder<Cliente, String?, QQueryOperations> fotoPathProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'fotoPath');
-    });
-  }
-
   QueryBuilder<Cliente, String, QQueryOperations> idProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'id');
@@ -3636,45 +5087,72 @@ extension ClienteQueryProperty
     });
   }
 
+  QueryBuilder<Cliente, String?, QQueryOperations> nombreCodeudorProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'nombreCodeudor');
+    });
+  }
+
+  QueryBuilder<Cliente, String?, QQueryOperations> nombreReferencia1Property() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'nombreReferencia1');
+    });
+  }
+
+  QueryBuilder<Cliente, String?, QQueryOperations> nombreReferencia2Property() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'nombreReferencia2');
+    });
+  }
+
   QueryBuilder<Cliente, String?, QQueryOperations> observacionesProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'observaciones');
     });
   }
 
-  QueryBuilder<Cliente, String, QQueryOperations> ref1NombreProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'ref1Nombre');
-    });
-  }
-
-  QueryBuilder<Cliente, String, QQueryOperations> ref1TelProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'ref1Tel');
-    });
-  }
-
-  QueryBuilder<Cliente, String, QQueryOperations> ref2NombreProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'ref2Nombre');
-    });
-  }
-
-  QueryBuilder<Cliente, String, QQueryOperations> ref2TelProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'ref2Tel');
-    });
-  }
-
-  QueryBuilder<Cliente, String, QQueryOperations> sectorProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'sector');
-    });
-  }
-
   QueryBuilder<Cliente, String, QQueryOperations> telefonoProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'telefono');
+    });
+  }
+
+  QueryBuilder<Cliente, String?, QQueryOperations> telefonoCodeudorProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'telefonoCodeudor');
+    });
+  }
+
+  QueryBuilder<Cliente, String?, QQueryOperations>
+      telefonoReferencia1Property() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'telefonoReferencia1');
+    });
+  }
+
+  QueryBuilder<Cliente, String?, QQueryOperations>
+      telefonoReferencia2Property() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'telefonoReferencia2');
+    });
+  }
+
+  QueryBuilder<Cliente, bool, QQueryOperations> tieneCodeudorProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'tieneCodeudor');
+    });
+  }
+
+  QueryBuilder<Cliente, bool, QQueryOperations>
+      tieneFotosObligatoriasProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'tieneFotosObligatorias');
+    });
+  }
+
+  QueryBuilder<Cliente, bool, QQueryOperations> tieneReferenciasProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'tieneReferencias');
     });
   }
 

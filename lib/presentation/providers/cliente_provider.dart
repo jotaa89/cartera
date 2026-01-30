@@ -16,6 +16,9 @@ class ClienteProvider with ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
+  bool _estaDescargando = false;
+  bool get estaDescargando => _estaDescargando;
+
   String? _error;
   String? get error => _error;
 
@@ -37,13 +40,12 @@ class ClienteProvider with ChangeNotifier {
   }
 
   Future<void> crear(Cliente cliente, String cobradorId) async {
-    // Corrected line
     try {
       await _clienteRepository.crear(cliente);
       await loadClientesPorCobrador(cobradorId);
     } catch (e) {
       _error = "Error al guardar el cliente: $e";
-      notifyListeners(); // Corrected line
+      notifyListeners();
     }
   }
 
@@ -58,7 +60,6 @@ class ClienteProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-  // Agregar dentro de la clase ClienteProvider
 
   Future<void> transferirCliente(
       String clienteId, String nuevoCobradorId) async {
@@ -90,7 +91,7 @@ class ClienteProvider with ChangeNotifier {
       _filteredClientes = _clientes
           .where((cliente) =>
               cliente.nombre.toLowerCase().contains(query.toLowerCase()) ||
-              cliente.cedula.contains(query))
+              (cliente.cedula?.contains(query) ?? false))
           .toList();
     }
     notifyListeners();
@@ -106,6 +107,30 @@ class ClienteProvider with ChangeNotifier {
       _error = "Error al cargar clientes: $e";
     } finally {
       _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Descarga los clientes desde Firestore y actualiza el estado local.
+  Future<void> descargarClientesDesdeNube({String? cobradorId}) async {
+    if (_estaDescargando) return;
+
+    _estaDescargando = true;
+    notifyListeners();
+
+    try {
+      await _clienteRepository.sincronizarClientesDesdeNube(
+          cobradorId: cobradorId);
+
+      if (cobradorId != null) {
+        await loadClientesPorCobrador(cobradorId);
+      } else {
+        await loadClientes();
+      }
+    } catch (e) {
+      _error = "Error al descargar clientes desde la nube: $e";
+    } finally {
+      _estaDescargando = false;
       notifyListeners();
     }
   }

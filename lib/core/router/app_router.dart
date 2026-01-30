@@ -55,7 +55,7 @@ class AppRouter {
     AppRoutes.gestionUsuarios: (context) => const GestionUsuariosScreen(),
     AppRoutes.crearUsuario: (context) => const CrearUsuarioScreen(),
     AppRoutes.backup: (context) => const BackupScreen(),
-    AppRoutes.dashboard: (context) => const DashboardScreen(), // <--- REGISTRO
+    AppRoutes.dashboard: (context) => DashboardScreen(), // <--- REGISTRO
   };
 
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
@@ -89,9 +89,9 @@ class AppRouter {
     }
 
     if (settings.name == AppRoutes.renovacion) {
-      final args = settings.arguments as Prestamo;
+      final args = settings.arguments as String;
       return MaterialPageRoute(
-        builder: (_) => RenovacionScreen(prestamo: args),
+        builder: (_) => RenovacionScreen(prestamoId: args),
       );
     }
 

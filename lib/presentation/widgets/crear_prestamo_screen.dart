@@ -116,6 +116,7 @@ class _CrearPrestamoScreenState extends State<CrearPrestamoScreen> {
                         setState(() => _selectedCliente = cliente),
                     validator: (cliente) =>
                         cliente == null ? 'Debe seleccionar un cliente.' : null,
+                    cobradorId: '',
                   ),
                   const SizedBox(height: 16),
                   TextFormField(

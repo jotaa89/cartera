@@ -33,8 +33,9 @@ class DashboardProvider extends ChangeNotifier {
 
       // 1. Dinero en la Calle (Global)
       // Suma de saldoPendiente de todos los préstamos activos en la nube
-      final prestamosQuery =
-          firestore.collection('prestamos').where('activo', isEqualTo: true);
+      final prestamosQuery = firestore
+          .collection('prestamos')
+          .where('estado', isEqualTo: 'activo');
 
       final dineroCalleSnapshot =
           await prestamosQuery.aggregate(sum('saldoPendiente')).get();
@@ -47,9 +48,9 @@ class DashboardProvider extends ChangeNotifier {
 
       final pagosDiariosQuery = firestore
           .collection('pagos')
-          .where('fecha',
+          .where('fechaPago',
               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('fecha', isLessThan: Timestamp.fromDate(endOfDay));
+          .where('fechaPago', isLessThan: Timestamp.fromDate(endOfDay));
 
       final recaudoDiarioSnapshot =
           await pagosDiariosQuery.aggregate(sum('monto')).get();
@@ -61,9 +62,9 @@ class DashboardProvider extends ChangeNotifier {
 
       final pagosMensualesQuery = firestore
           .collection('pagos')
-          .where('fecha',
+          .where('fechaPago',
               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfMonth))
-          .where('fecha', isLessThan: Timestamp.fromDate(endOfMonth));
+          .where('fechaPago', isLessThan: Timestamp.fromDate(endOfMonth));
 
       final recaudoMensualSnapshot =
           await pagosMensualesQuery.aggregate(sum('monto')).get();
