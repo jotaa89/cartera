@@ -1,5 +1,8 @@
 import 'package:carteras/data/repositories/usuario_repository.dart';
 import 'package:carteras/data/models/usuario.dart';
+import 'package:carteras/core/services/sync_service.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:crypto/crypto.dart';
 import 'dart:convert';
@@ -114,14 +117,66 @@ class AuthProvider with ChangeNotifier {
       // Buscar primero por nombre para evitar colisiones de PIN
       debugPrint('🔍 [Auth] Buscando usuario en repositorio...');
 
-      // Agregamos timeout para evitar que se quede cargando infinitamente si Isar falla
-      final user = await _usuarioRepository.buscarPorNombre(nombre).timeout(
+      Usuario? user = await _usuarioRepository.buscarPorNombre(nombre).timeout(
             const Duration(seconds: 5),
-            onTimeout: () =>
-                throw Exception('La base de datos no responde (Timeout).'),
+            onTimeout: () => null,
           );
 
       final pinHash = sha256.convert(utf8.encode(pinLimpio)).toString();
+
+      // Si no se encontró en local, intentar recuperar de Firestore directamente
+      if (user == null) {
+        debugPrint(
+            '☁️ [Auth] Usuario no encontrado localmente. Intentando Firestore...');
+        try {
+          // Asegurar sesión anónima activa
+          if (FirebaseAuth.instance.currentUser == null) {
+            await FirebaseAuth.instance.signInAnonymously();
+          }
+
+          final snapshot = await FirebaseFirestore.instance
+              .collection('usuarios')
+              .where('nombre', isEqualTo: nombre)
+              .limit(1)
+              .get(const GetOptions(source: Source.server));
+
+          if (snapshot.docs.isNotEmpty) {
+            final data = snapshot.docs.first.data();
+
+            if (data['pinHash'] == pinHash && data['activo'] == true) {
+              debugPrint(
+                  '✅ [Auth] Credenciales válidas en Nube. Guardando en local...');
+
+              user = Usuario()
+                ..id = snapshot.docs.first.id
+                ..nombre = data['nombre']
+                ..pinHash = data['pinHash']
+                ..activo = data['activo']
+                ..fechaCreacion =
+                    (data['fechaCreacion'] as Timestamp?)?.toDate() ??
+                        DateTime.now()
+                ..rol = data['rol'].toString().toLowerCase().contains('admin')
+                    ? RolUsuario.admin
+                    : RolUsuario.cobrador;
+
+              // Guardar en Isar para que la próxima vez no necesite ir a la nube
+              try {
+                await _usuarioRepository.actualizar(user);
+                debugPrint('✅ [Auth] Usuario guardado en Isar.');
+              } catch (e) {
+                debugPrint('⚠️ [Auth] No se pudo guardar en Isar: $e');
+              }
+
+              // Sync en background sin bloquear
+              SyncService.instance.syncAll().catchError((e) {
+                debugPrint('⚠️ [Auth] Sync background falló: $e');
+              });
+            }
+          }
+        } catch (e) {
+          debugPrint('❌ [Auth] Error consultando Firestore: $e');
+        }
+      }
 
       if (user != null) {
         debugPrint(

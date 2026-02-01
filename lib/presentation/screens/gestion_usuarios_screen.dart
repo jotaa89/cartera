@@ -1,5 +1,6 @@
 import 'package:carteras/core/router/app_router.dart';
 import 'package:carteras/data/models/usuario.dart';
+import 'package:carteras/presentation/dialogs/confirmar_eliminacion_dialog.dart';
 import 'package:carteras/presentation/providers/auth_provider.dart';
 import 'package:carteras/presentation/providers/usuario_provider.dart';
 import 'package:flutter/material.dart';
@@ -81,36 +82,66 @@ class _GestionUsuariosScreenState extends State<GestionUsuariosScreen> {
                         ),
                         trailing: esMismoUsuario
                             ? const Chip(label: Text('Tú'))
-                            : Switch(
-                                value: usuario.activo,
-                                onChanged: (nuevoValor) async {
-                                  final error = await usuarioProvider
-                                      .cambiarEstadoUsuario(
-                                    usuario.id,
-                                    nuevoValor,
-                                    currentUser?.id ?? '',
-                                  );
+                            : Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Switch(
+                                    value: usuario.activo,
+                                    onChanged: (nuevoValor) async {
+                                      final error = await usuarioProvider
+                                          .cambiarEstadoUsuario(
+                                        usuario.id,
+                                        nuevoValor,
+                                        currentUser?.id ?? '',
+                                      );
 
-                                  if (mounted) {
-                                    if (error != null) {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(error),
-                                          backgroundColor: Colors.red,
+                                      if (mounted) {
+                                        if (error != null) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(error),
+                                              backgroundColor: Colors.red,
+                                            ),
+                                          );
+                                        } else {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                  'Usuario ${nuevoValor ? "activado" : "desactivado"}'),
+                                            ),
+                                          );
+                                        }
+                                      }
+                                    },
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.delete,
+                                        color: Colors.red),
+                                    onPressed: () async {
+                                      final confirmar = await showDialog<bool>(
+                                        context: context,
+                                        builder: (context) =>
+                                            ConfirmarEliminacionDialog(
+                                          titulo: 'Eliminar Usuario',
+                                          contenido:
+                                              '¿Estás seguro de que deseas eliminar a ${usuario.nombre}? Esta acción borrará sus datos permanentemente.',
                                         ),
                                       );
-                                    } else {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                              'Usuario ${nuevoValor ? "activado" : "desactivado"}'),
-                                        ),
-                                      );
-                                    }
-                                  }
-                                },
+
+                                      if (confirmar == true) {
+                                        await usuarioProvider.eliminarUsuario(
+                                          usuario.id,
+                                          currentUser?.id ?? '',
+                                        );
+                                        if (mounted) {
+                                          usuarioProvider.loadUsuarios();
+                                        }
+                                      }
+                                    },
+                                  ),
+                                ],
                               ),
                       ),
                     );

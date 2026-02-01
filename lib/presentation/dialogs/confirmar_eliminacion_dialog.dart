@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 class ConfirmarEliminacionDialog extends StatelessWidget {
   final String titulo;
   final String contenido;
+  final String textoConfirmar;
 
   const ConfirmarEliminacionDialog({
     super.key,
     this.titulo = 'Confirmar eliminación',
     this.contenido =
         '¿Estás seguro de que deseas eliminar este elemento? Esta acción no se puede deshacer.',
+    this.textoConfirmar = 'Eliminar',
   });
 
   @override
@@ -22,9 +24,12 @@ class ConfirmarEliminacionDialog extends StatelessWidget {
           child: const Text('Cancelar'),
         ),
         FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: Colors.red),
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Eliminar'),
+          style: FilledButton.styleFrom(
+            backgroundColor: Colors.red,
+            foregroundColor: Colors.white,
+          ),
+          child: Text(textoConfirmar),
         ),
       ],
     );
