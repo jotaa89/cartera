@@ -31,8 +31,9 @@ class _ListaDiaScreenState extends State<ListaDiaScreen> {
   void _cargarPrestamos() {
     final user = Provider.of<AuthProvider>(context, listen: false).currentUser;
     if (user != null) {
+      final cobradorId = user.rol == RolUsuario.admin ? null : user.id;
       Provider.of<PrestamoProvider>(context, listen: false)
-          .loadPrestamosDelDia(user.id, _fechaSeleccionada, _selectedFilter);
+          .loadPrestamosDelDia(cobradorId, _fechaSeleccionada, _selectedFilter);
     }
   }
 

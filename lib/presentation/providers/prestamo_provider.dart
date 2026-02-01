@@ -1,8 +1,10 @@
 // c:\Users\jemr1\Documents\carteras\lib\presentation\providers\prestamo_provider.dart
+import 'package:carteras/core/services/isar_service.dart';
 import 'package:carteras/data/models/prestamo.dart';
 import 'package:carteras/data/repositories/prestamo_repository.dart';
 import 'package:carteras/data/repositories/pago_repository.dart';
 import 'package:flutter/foundation.dart';
+import 'package:isar/isar.dart';
 
 class PrestamoProvider with ChangeNotifier {
   final PrestamoRepository _prestamoRepository = PrestamoRepository();
@@ -29,7 +31,7 @@ class PrestamoProvider with ChangeNotifier {
   String _lastFiltro = 'todos';
 
   Future<void> loadPrestamosDelDia(
-      String cobradorId, DateTime fecha, String filtro) async {
+      String? cobradorId, DateTime fecha, String filtro) async {
     _cobradorId = cobradorId;
     _lastFecha = fecha;
     _lastFiltro = filtro;
@@ -38,11 +40,21 @@ class PrestamoProvider with ChangeNotifier {
     _prestamos = []; // Limpiar lista anterior para evitar confusión visual
     notifyListeners();
     try {
-      _prestamos = await _prestamoRepository.listarDelDia(
-        cobradorId,
-        fecha,
-        filtro,
-      );
+      if (cobradorId != null) {
+        _prestamos = await _prestamoRepository.listarDelDia(
+          cobradorId,
+          fecha,
+          filtro,
+        );
+      } else {
+        // LÓGICA ADMIN: Cargar todos los préstamos activos de todos los cobradores
+        // Nota: Accedemos directo a Isar porque el repositorio requiere cobradorId
+        final isar = await IsarService.instance.isar;
+        _prestamos = await isar.prestamos
+            .filter()
+            .saldoPendienteGreaterThan(0) // Solo activos
+            .findAll();
+      }
     } catch (e) {
       _error = "Error al cargar los préstamos del día: $e";
       _prestamos = [];
@@ -149,7 +161,7 @@ class PrestamoProvider with ChangeNotifier {
   }
 
   Future<void> refreshPrestamosList(
-      String cobradorId, DateTime fecha, String filtro) async {
+      String? cobradorId, DateTime fecha, String filtro) async {
     await loadPrestamosDelDia(cobradorId, fecha, filtro);
     if (_selectedPrestamo != null) {
       // Recarga también el préstamo seleccionado para actualizar su estado en la pantalla de detalle,

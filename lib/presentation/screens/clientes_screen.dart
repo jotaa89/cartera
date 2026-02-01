@@ -277,20 +277,29 @@ class ClienteSearchDelegate extends SearchDelegate<Cliente?> {
 
   @override
   Widget buildResults(BuildContext context) {
-    final provider = Provider.of<ClienteProvider>(context, listen: false);
-    provider.filterClientes(query);
-    return Container();
+    return buildSuggestions(context);
   }
 
   @override
   Widget buildSuggestions(BuildContext context) {
     final provider = Provider.of<ClienteProvider>(context);
-    provider.filterClientes(query);
+    // Eliminamos provider.filterClientes(query) para evitar el error de setState durante build.
+    // Filtramos localmente usando la lista completa expuesta por el provider.
+
+    final listaCompleta = provider.allClientes;
+    final suggestions = query.isEmpty
+        ? listaCompleta
+        : listaCompleta.where((cliente) {
+            final nombreMatch =
+                cliente.nombre.toLowerCase().contains(query.toLowerCase());
+            final cedulaMatch = cliente.cedula?.contains(query) ?? false;
+            return nombreMatch || cedulaMatch;
+          }).toList();
 
     return ListView.builder(
-      itemCount: provider.clientes.length,
+      itemCount: suggestions.length,
       itemBuilder: (context, index) {
-        final cliente = provider.clientes[index];
+        final cliente = suggestions[index];
         return ListTile(
           title: Text(cliente.nombre),
           subtitle: Text('CC: ${cliente.cedula ?? 'N/A'}'),

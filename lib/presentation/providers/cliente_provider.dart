@@ -9,6 +9,8 @@ class ClienteProvider with ChangeNotifier {
   List<Cliente> _clientes = [];
   List<Cliente> _filteredClientes = [];
   List<Cliente> get clientes => _filteredClientes;
+  List<Cliente> get allClientes =>
+      _clientes; // Getter para acceder a la lista completa
 
   Cliente? _selectedCliente;
   Cliente? get selectedCliente => _selectedCliente;
@@ -67,6 +69,13 @@ class ClienteProvider with ChangeNotifier {
       // 1. Llamar al repositorio para ejecutar la transferencia en BD
       // Asegúrate de que tu repositorio también tenga este método implementado
       await _clienteRepository.transferirCliente(clienteId, nuevoCobradorId);
+
+      // CORRECCIÓN: Actualizar el objeto en memoria inmediatamente para reflejar el cambio en UI
+      // sin tener que esperar una recarga completa.
+      final index = _clientes.indexWhere((c) => c.id == clienteId);
+      if (index != -1) {
+        _clientes[index].cobradorId = nuevoCobradorId;
+      }
 
       // 2. Actualizar la UI
       notifyListeners();

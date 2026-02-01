@@ -14,7 +14,15 @@ Crear un panel principal exclusivo para el rol `admin` que consolide la informac
 - ✅ Crear `DashboardProvider` para manejar estos cálculos pesados.
 - ✅ Crear `DashboardScreen` para visualizar los datos.
 
-## 2. REASIGNACIÓN DE RUTAS (GESTIÓN DE CARTERA)
+## 2. VISUALIZACIÓN GLOBAL DE COBROS (ADMIN) - PREMIUM
+**Estado Actual:** ✅ Implementado.
+**Requerimiento:**
+Permitir al administrador ver los préstamos pendientes de todos los cobradores en la pantalla "Mi Día".
+**Acciones Técnicas:**
+- Modificado `ListaDiaScreen` para enviar `cobradorId: null` si es Admin.
+- Modificado `PrestamoProvider` para consultar directamente Isar cuando `cobradorId` es null.
+
+ ## 3. REASIGNACIÓN DE RUTAS (GESTIÓN DE CARTERA)
 **Estado Actual:** ✅ Implementado. Se permite transferir clientes individualmente desde `DetalleClienteScreen` usando `TransferirClienteDialog`.
 
 **Requerimiento:**

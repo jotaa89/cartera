@@ -82,66 +82,28 @@ class _GestionUsuariosScreenState extends State<GestionUsuariosScreen> {
                         ),
                         trailing: esMismoUsuario
                             ? const Chip(label: Text('Tú'))
-                            : Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Switch(
-                                    value: usuario.activo,
-                                    onChanged: (nuevoValor) async {
-                                      final error = await usuarioProvider
-                                          .cambiarEstadoUsuario(
-                                        usuario.id,
-                                        nuevoValor,
-                                        currentUser?.id ?? '',
-                                      );
+                            : IconButton(
+                                icon:
+                                    const Icon(Icons.delete, color: Colors.red),
+                                onPressed: () async {
+                                  final confirmar = await showDialog<bool>(
+                                    context: context,
+                                    builder: (context) =>
+                                        ConfirmarEliminacionDialog(
+                                      titulo: 'Eliminar Usuario',
+                                      contenido:
+                                          '¿Estás seguro de que deseas eliminar a ${usuario.nombre}? Esta acción borrará sus datos permanentemente.',
+                                    ),
+                                  );
 
-                                      if (mounted) {
-                                        if (error != null) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(error),
-                                              backgroundColor: Colors.red,
-                                            ),
-                                          );
-                                        } else {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                  'Usuario ${nuevoValor ? "activado" : "desactivado"}'),
-                                            ),
-                                          );
-                                        }
-                                      }
-                                    },
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.delete,
-                                        color: Colors.red),
-                                    onPressed: () async {
-                                      final confirmar = await showDialog<bool>(
-                                        context: context,
-                                        builder: (context) =>
-                                            ConfirmarEliminacionDialog(
-                                          titulo: 'Eliminar Usuario',
-                                          contenido:
-                                              '¿Estás seguro de que deseas eliminar a ${usuario.nombre}? Esta acción borrará sus datos permanentemente.',
-                                        ),
-                                      );
-
-                                      if (confirmar == true) {
-                                        await usuarioProvider.eliminarUsuario(
-                                          usuario.id,
-                                          currentUser?.id ?? '',
-                                        );
-                                        if (mounted) {
-                                          usuarioProvider.loadUsuarios();
-                                        }
-                                      }
-                                    },
-                                  ),
-                                ],
+                                  if (confirmar == true) {
+                                    await usuarioProvider.eliminarUsuario(
+                                        usuario.id, usuario.nombre);
+                                    if (mounted) {
+                                      usuarioProvider.loadUsuarios();
+                                    }
+                                  }
+                                },
                               ),
                       ),
                     );

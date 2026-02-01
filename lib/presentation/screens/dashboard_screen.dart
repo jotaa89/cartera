@@ -1,3 +1,5 @@
+import 'package:carteras/core/constants/app_version.dart';
+import 'package:carteras/core/services/version_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -41,6 +43,7 @@ class _DashboardContent extends StatelessWidget {
                     value: provider.metrics.dineroEnCalle,
                     subtitle: 'Total saldo pendiente (Global)',
                     color: Colors.blue,
+                    onTap: () => _mostrarDetalleDineroCalle(context, provider),
                   ),
                   SizedBox(height: 16),
                   _MetricCard(
@@ -63,6 +66,66 @@ class _DashboardContent extends StatelessWidget {
             ),
     );
   }
+
+  void _mostrarDetalleDineroCalle(
+      BuildContext context, DashboardProvider provider) {
+    // 🔒 VALIDACIÓN DE FLAVOR / VERSIÓN
+    if (VersionService.currentVersion != AppVersion.premium) {
+      showDialog(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('👑 Función Premium'),
+          content: const Text(
+              'El desglose detallado por cobrador está disponible solo en la versión Premium.'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(c),
+                child: const Text('Entendido'))
+          ],
+        ),
+      );
+      return;
+    }
+
+    // Lógica Premium: Mostrar detalle
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('💰 Dinero en Calle por Cobrador',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 10),
+            const Divider(),
+            Expanded(
+              child: ListView.builder(
+                shrinkWrap: true,
+                itemCount: provider.detallesPorCobrador.length,
+                itemBuilder: (context, index) {
+                  final item = provider.detallesPorCobrador[index];
+                  return ListTile(
+                    leading: CircleAvatar(
+                      child: Text(item['nombre'].substring(0, 1)),
+                    ),
+                    title: Text(item['nombre']),
+                    trailing: Text(
+                      '\$${NumberFormat('#,###').format(item['monto'])}',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _MetricCard extends StatelessWidget {
@@ -71,6 +134,7 @@ class _MetricCard extends StatelessWidget {
   final double value;
   final String subtitle;
   final Color color;
+  final VoidCallback? onTap;
 
   _MetricCard({
     required this.icon,
@@ -78,41 +142,48 @@ class _MetricCard extends StatelessWidget {
     required this.value,
     required this.subtitle,
     required this.color,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      child: Padding(
-        padding: EdgeInsets.all(16),
-        child: Row(
-          children: [
-            CircleAvatar(
-              backgroundColor: color,
-              radius: 30,
-              child: Icon(icon, color: Colors.white, size: 30),
-            ),
-            SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: TextStyle(fontWeight: FontWeight.bold)),
-                  SizedBox(height: 8),
-                  Text(
-                    '\$${NumberFormat('#,###').format(value)}',
-                    style: TextStyle(
-                        fontSize: 24,
-                        color: color,
-                        fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 4),
-                  Text(subtitle,
-                      style: TextStyle(fontSize: 12, color: Colors.grey)),
-                ],
+      clipBehavior: Clip.antiAlias, // Para que el InkWell respete los bordes
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.all(16),
+          child: Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: color,
+                radius: 30,
+                child: Icon(icon, color: Colors.white, size: 30),
               ),
-            ),
-          ],
+              SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: TextStyle(fontWeight: FontWeight.bold)),
+                    SizedBox(height: 8),
+                    Text(
+                      '\$${NumberFormat('#,###').format(value)}',
+                      style: TextStyle(
+                          fontSize: 24,
+                          color: color,
+                          fontWeight: FontWeight.bold),
+                    ),
+                    SizedBox(height: 4),
+                    Text(subtitle,
+                        style: TextStyle(fontSize: 12, color: Colors.grey)),
+                  ],
+                ),
+              ),
+              if (onTap != null) // Indicador visual de que es tocable
+                Icon(Icons.chevron_right, color: Colors.grey[400]),
+            ],
+          ),
         ),
       ),
     );
