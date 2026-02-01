@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:carteras/core/services/isar_service.dart';
 import 'package:carteras/data/models/prestamo.dart';
 import 'package:carteras/data/models/usuario.dart';
+import 'package:carteras/data/models/pago.dart';
+import 'package:intl/intl.dart';
 import 'package:isar/isar.dart';
 
 class DashboardMetrics {
@@ -21,11 +23,17 @@ class DashboardProvider extends ChangeNotifier {
   DashboardMetrics _metrics = DashboardMetrics();
   bool _isLoading = false;
   List<Map<String, dynamic>> _detallesPorCobrador = [];
+  List<Map<String, dynamic>> _detallesRecaudoPorCobrador = [];
+  List<Map<String, dynamic>> _detallesRecaudoMensual = [];
   String? _error;
 
   DashboardMetrics get metrics => _metrics;
   bool get isLoading => _isLoading;
   List<Map<String, dynamic>> get detallesPorCobrador => _detallesPorCobrador;
+  List<Map<String, dynamic>> get detallesRecaudoPorCobrador =>
+      _detallesRecaudoPorCobrador;
+  List<Map<String, dynamic>> get detallesRecaudoMensual =>
+      _detallesRecaudoMensual;
   String? get error => _error;
 
   Future<void> loadGlobalMetrics() async {
@@ -89,6 +97,10 @@ class DashboardProvider extends ChangeNotifier {
         recaudoDiario: recaudoDiario.toDouble(),
         recaudoMensual: recaudoMensual.toDouble(),
       );
+
+      // Calcular desgloses detallados usando datos locales (Relacionales)
+      // Esto habilita la función Premium incluso si estamos online
+      await _calculateBreakdowns();
     } catch (e) {
       _error = 'Error cargando dashboard: $e';
       debugPrint(_error);
@@ -104,6 +116,12 @@ class DashboardProvider extends ChangeNotifier {
   Future<void> _loadFromIsar() async {
     try {
       final Isar isar = await IsarService.instance.isar;
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day);
+      final endOfDay = startOfDay.add(const Duration(days: 1));
+      final startOfMonth = DateTime(now.year, now.month, 1);
+      final endOfMonth = DateTime(now.year, now.month + 1, 1);
+
       debugPrint('📊 [Dashboard] Calculando métricas locales desde Isar...');
 
       // 1. Dinero en Calle (Local)
@@ -118,39 +136,111 @@ class DashboardProvider extends ChangeNotifier {
       final dineroCalleLocal =
           prestamosActivos.fold(0.0, (sum, p) => sum + p.saldoPendiente);
 
-      // Calcular desglose por cobrador (Feature Premium)
-      final usuarios = await isar.usuarios.where().findAll();
-      final mapNombres = {for (var u in usuarios) u.id: u.nombre};
-      final Map<String, double> agrupado = {};
+      // 2. Recaudo Diario (Local)
+      final pagosHoy = await isar.pagos
+          .filter()
+          .fechaBetween(startOfDay, endOfDay)
+          .findAll();
 
-      for (var p in prestamosActivos) {
-        agrupado[p.cobradorId] =
-            (agrupado[p.cobradorId] ?? 0) + p.saldoPendiente;
-      }
+      final recaudoDiarioLocal = pagosHoy.fold(0.0, (sum, p) => sum + p.monto);
 
-      _detallesPorCobrador = agrupado.entries.map((e) {
-        return {
-          'nombre':
-              mapNombres[e.key] ?? 'Cobrador (${e.key.substring(0, 4)}..)',
-          'monto': e.value,
-        };
-      }).toList();
-      // Ordenar de mayor a menor deuda
-      _detallesPorCobrador.sort(
-          (a, b) => (b['monto'] as double).compareTo(a['monto'] as double));
+      // 3. Recaudo Mensual (Local)
+      final pagosMes = await isar.pagos
+          .filter()
+          .fechaBetween(startOfMonth, endOfMonth)
+          .findAll();
+
+      final recaudoMensualLocal = pagosMes.fold(0.0, (sum, p) => sum + p.monto);
+
+      // Calcular desgloses
+      await _calculateBreakdowns();
 
       debugPrint(
           '💰 [Dashboard] Dinero en calle calculado (Local): $dineroCalleLocal');
 
       _metrics = DashboardMetrics(
         dineroEnCalle: dineroCalleLocal,
-        recaudoDiario:
-            0, // No podemos calcular esto sin el modelo de Pagos en Isar
-        recaudoMensual: 0,
+        recaudoDiario: recaudoDiarioLocal,
+        recaudoMensual: recaudoMensualLocal,
       );
     } catch (e) {
       _error = 'Error cargando dashboard local: $e';
       debugPrint('❌ [Dashboard] Error local: $e');
     }
+  }
+
+  /// Calcula los desgloses detallados usando Isar (Local)
+  /// Permite agrupar por cobrador gracias a las relaciones de Isar.
+  Future<void> _calculateBreakdowns() async {
+    final Isar isar = await IsarService.instance.isar;
+    final usuarios = await isar.usuarios.where().findAll();
+    final mapNombres = {for (var u in usuarios) u.id: u.nombre};
+
+    // A. Desglose Dinero en Calle
+    final prestamosActivos =
+        await isar.prestamos.filter().saldoPendienteGreaterThan(0.1).findAll();
+
+    final Map<String, double> agrupadoCalle = {};
+    for (var p in prestamosActivos) {
+      agrupadoCalle[p.cobradorId] =
+          (agrupadoCalle[p.cobradorId] ?? 0) + p.saldoPendiente;
+    }
+    _detallesPorCobrador = _mapToSortedList(agrupadoCalle, mapNombres);
+
+    // B. Desglose Recaudo Diario
+    final now = DateTime.now();
+    final startOfDay = DateTime(now.year, now.month, now.day);
+    final endOfDay = startOfDay.add(const Duration(days: 1));
+
+    final pagosHoy =
+        await isar.pagos.filter().fechaBetween(startOfDay, endOfDay).findAll();
+
+    final Map<String, double> agrupadoRecaudo = {};
+    for (var p in pagosHoy) {
+      await p.prestamo.load(); // Cargar relación para obtener cobrador
+      final cobradorId = p.prestamo.value?.cobradorId ?? 'Desconocido';
+      agrupadoRecaudo[cobradorId] =
+          (agrupadoRecaudo[cobradorId] ?? 0) + p.monto;
+    }
+    _detallesRecaudoPorCobrador = _mapToSortedList(agrupadoRecaudo, mapNombres);
+
+    // C. Desglose Histórico Mensual (Últimos 6 meses)
+    final sixMonthsAgo = DateTime(now.year, now.month - 5, 1);
+
+    final pagosHistoricos =
+        await isar.pagos.filter().fechaGreaterThan(sixMonthsAgo).findAll();
+
+    final Map<String, double> agrupadoMes = {};
+
+    for (var p in pagosHistoricos) {
+      final key = DateFormat('yyyy-MM').format(p.fecha);
+      agrupadoMes[key] = (agrupadoMes[key] ?? 0) + p.monto;
+    }
+
+    _detallesRecaudoMensual = agrupadoMes.entries.map((e) {
+      final date = DateFormat('yyyy-MM').parse(e.key);
+      final monthName = DateFormat('MMMM yyyy', 'es_CO').format(date);
+      return {
+        'mes': monthName[0].toUpperCase() + monthName.substring(1),
+        'monto': e.value,
+        'rawDate': date,
+      };
+    }).toList();
+
+    _detallesRecaudoMensual.sort((a, b) =>
+        (b['rawDate'] as DateTime).compareTo(a['rawDate'] as DateTime));
+  }
+
+  List<Map<String, dynamic>> _mapToSortedList(
+      Map<String, double> agrupado, Map<String, String> nombres) {
+    final list = agrupado.entries
+        .map((e) => {
+              'nombre':
+                  nombres[e.key] ?? 'Cobrador (${e.key.substring(0, 4)}..)',
+              'monto': e.value,
+            })
+        .toList();
+    list.sort((a, b) => (b['monto'] as double).compareTo(a['monto'] as double));
+    return list;
   }
 }

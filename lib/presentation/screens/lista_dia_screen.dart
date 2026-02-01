@@ -46,41 +46,6 @@ class _ListaDiaScreenState extends State<ListaDiaScreen> {
         title: const Text('Cobros del Día'),
         actions: [
           const SyncIndicator(),
-          Consumer<PrestamoProvider>(
-            builder: (context, provider, child) {
-              if (provider.estaDescargando) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12.0),
-                  child: SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  ),
-                );
-              }
-              return IconButton(
-                icon: const Icon(Icons.cloud_download_outlined),
-                tooltip: 'Actualizar préstamos desde la nube',
-                onPressed: () {
-                  final authProvider = context.read<AuthProvider>();
-                  final usuario = authProvider.currentUser;
-                  final targetCobradorId =
-                      usuario?.rol == RolUsuario.cobrador ? usuario?.id : null;
-
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                        content:
-                            Text('Sincronizando préstamos desde la nube...')),
-                  );
-                  provider.descargarPrestamosDesdeNube(
-                      cobradorId: targetCobradorId);
-                },
-              );
-            },
-          ),
         ],
         // TODO: Añadir selector de fecha si es necesario
       ),

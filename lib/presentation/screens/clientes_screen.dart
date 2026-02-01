@@ -53,38 +53,6 @@ class _ClientesScreenState extends State<ClientesScreen> {
         title: const Text('Clientes'),
         actions: [
           const SyncIndicator(),
-          Consumer<ClienteProvider>(
-            builder: (context, provider, child) {
-              if (provider.estaDescargando) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12.0),
-                  child: SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  ),
-                );
-              }
-              return IconButton(
-                icon: const Icon(Icons.cloud_download_outlined),
-                tooltip: 'Descargar datos de la nube',
-                onPressed: () {
-                  final cobradorId = esAdmin
-                      ? _selectedCobradorId
-                      : authProvider.currentUser?.id;
-
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Descargando clientes...')),
-                  );
-
-                  provider.descargarClientesDesdeNube(cobradorId: cobradorId);
-                },
-              );
-            },
-          ),
           IconButton(
             icon: const Icon(Icons.search),
             onPressed: () async {

@@ -114,6 +114,18 @@ class AuthProvider with ChangeNotifier {
         debugPrint('⚠️ [Auth] Error al verificar archivos de BD: $e');
       }
 
+      // ✅ FIX: Asegurar sesión en Firebase SIEMPRE.
+      // Esto garantiza que el SyncService tenga permisos aunque el usuario sea local.
+      if (FirebaseAuth.instance.currentUser == null) {
+        try {
+          debugPrint('🔑 [Auth] Iniciando sesión anónima (Background)...');
+          await FirebaseAuth.instance.signInAnonymously();
+        } catch (e) {
+          debugPrint(
+              '⚠️ [Auth] No se pudo conectar a Firebase (Posiblemente Offline): $e');
+        }
+      }
+
       // Buscar primero por nombre para evitar colisiones de PIN
       debugPrint('🔍 [Auth] Buscando usuario en repositorio...');
 
@@ -129,11 +141,6 @@ class AuthProvider with ChangeNotifier {
         debugPrint(
             '☁️ [Auth] Usuario no encontrado localmente. Intentando Firestore...');
         try {
-          // Asegurar sesión anónima activa
-          if (FirebaseAuth.instance.currentUser == null) {
-            await FirebaseAuth.instance.signInAnonymously();
-          }
-
           final snapshot = await FirebaseFirestore.instance
               .collection('usuarios')
               .where('nombre', isEqualTo: nombre)

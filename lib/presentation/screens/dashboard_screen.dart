@@ -52,6 +52,8 @@ class _DashboardContent extends StatelessWidget {
                     value: provider.metrics.recaudoDiario,
                     subtitle: 'Cobrado hoy en todas las rutas',
                     color: Colors.green,
+                    onTap: () =>
+                        _mostrarDetalleRecaudoDiario(context, provider),
                   ),
                   SizedBox(height: 16),
                   _MetricCard(
@@ -60,6 +62,8 @@ class _DashboardContent extends StatelessWidget {
                     value: provider.metrics.recaudoMensual,
                     subtitle: 'Acumulado del mes en curso',
                     color: Colors.purple,
+                    onTap: () =>
+                        _mostrarDetalleRecaudoMensual(context, provider),
                   ),
                 ],
               ),
@@ -120,6 +124,133 @@ class _DashboardContent extends StatelessWidget {
                   );
                 },
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _mostrarDetalleRecaudoDiario(
+      BuildContext context, DashboardProvider provider) {
+    // 🔒 VALIDACIÓN DE FLAVOR / VERSIÓN
+    if (VersionService.currentVersion != AppVersion.premium) {
+      showDialog(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('👑 Función Premium'),
+          content: const Text(
+              'El desglose de recaudo por cobrador está disponible solo en la versión Premium.'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(c),
+                child: const Text('Entendido'))
+          ],
+        ),
+      );
+      return;
+    }
+
+    // Lógica Premium: Mostrar detalle
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('📅 Recaudo de Hoy por Cobrador',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 10),
+            const Divider(),
+            Expanded(
+              child: provider.detallesRecaudoPorCobrador.isEmpty
+                  ? const Center(
+                      child: Text('No hay recaudos registrados hoy.'))
+                  : ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: provider.detallesRecaudoPorCobrador.length,
+                      itemBuilder: (context, index) {
+                        final item = provider.detallesRecaudoPorCobrador[index];
+                        return ListTile(
+                          leading: CircleAvatar(
+                            child: Text(item['nombre'].substring(0, 1)),
+                          ),
+                          title: Text(item['nombre']),
+                          trailing: Text(
+                            '\$${NumberFormat('#,###').format(item['monto'])}',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _mostrarDetalleRecaudoMensual(
+      BuildContext context, DashboardProvider provider) {
+    // 🔒 VALIDACIÓN DE FLAVOR / VERSIÓN
+    if (VersionService.currentVersion != AppVersion.premium) {
+      showDialog(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('👑 Función Premium'),
+          content: const Text(
+              'El historial de recaudo mensual está disponible solo en la versión Premium.'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(c),
+                child: const Text('Entendido'))
+          ],
+        ),
+      );
+      return;
+    }
+
+    // Lógica Premium: Mostrar detalle
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('📅 Historial de Recaudo (Últimos 6 meses)',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 10),
+            const Divider(),
+            Expanded(
+              child: provider.detallesRecaudoMensual.isEmpty
+                  ? const Center(child: Text('No hay historial disponible.'))
+                  : ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: provider.detallesRecaudoMensual.length,
+                      itemBuilder: (context, index) {
+                        final item = provider.detallesRecaudoMensual[index];
+                        return ListTile(
+                          leading: const CircleAvatar(
+                            backgroundColor: Colors.purple,
+                            child: Icon(Icons.calendar_month,
+                                color: Colors.white, size: 20),
+                          ),
+                          title: Text(item['mes']),
+                          trailing: Text(
+                            '\$${NumberFormat('#,###').format(item['monto'])}',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                        );
+                      },
+                    ),
             ),
           ],
         ),
