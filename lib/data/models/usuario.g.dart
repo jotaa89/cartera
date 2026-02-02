@@ -22,28 +22,33 @@ const UsuarioSchema = CollectionSchema(
       name: r'activo',
       type: IsarType.bool,
     ),
-    r'fechaCreacion': PropertySchema(
+    r'authUid': PropertySchema(
       id: 1,
+      name: r'authUid',
+      type: IsarType.string,
+    ),
+    r'fechaCreacion': PropertySchema(
+      id: 2,
       name: r'fechaCreacion',
       type: IsarType.dateTime,
     ),
     r'id': PropertySchema(
-      id: 2,
+      id: 3,
       name: r'id',
       type: IsarType.string,
     ),
     r'nombre': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'nombre',
       type: IsarType.string,
     ),
     r'pinHash': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'pinHash',
       type: IsarType.string,
     ),
     r'rol': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'rol',
       type: IsarType.string,
       enumMap: _UsuariorolEnumValueMap,
@@ -109,6 +114,12 @@ int _usuarioEstimateSize(
   Map<Type, List<int>> allOffsets,
 ) {
   var bytesCount = offsets.last;
+  {
+    final value = object.authUid;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.id.length * 3;
   bytesCount += 3 + object.nombre.length * 3;
   bytesCount += 3 + object.pinHash.length * 3;
@@ -123,11 +134,12 @@ void _usuarioSerialize(
   Map<Type, List<int>> allOffsets,
 ) {
   writer.writeBool(offsets[0], object.activo);
-  writer.writeDateTime(offsets[1], object.fechaCreacion);
-  writer.writeString(offsets[2], object.id);
-  writer.writeString(offsets[3], object.nombre);
-  writer.writeString(offsets[4], object.pinHash);
-  writer.writeString(offsets[5], object.rol.name);
+  writer.writeString(offsets[1], object.authUid);
+  writer.writeDateTime(offsets[2], object.fechaCreacion);
+  writer.writeString(offsets[3], object.id);
+  writer.writeString(offsets[4], object.nombre);
+  writer.writeString(offsets[5], object.pinHash);
+  writer.writeString(offsets[6], object.rol.name);
 }
 
 Usuario _usuarioDeserialize(
@@ -138,11 +150,12 @@ Usuario _usuarioDeserialize(
 ) {
   final object = Usuario();
   object.activo = reader.readBool(offsets[0]);
-  object.fechaCreacion = reader.readDateTime(offsets[1]);
-  object.id = reader.readString(offsets[2]);
-  object.nombre = reader.readString(offsets[3]);
-  object.pinHash = reader.readString(offsets[4]);
-  object.rol = _UsuariorolValueEnumMap[reader.readStringOrNull(offsets[5])] ??
+  object.authUid = reader.readStringOrNull(offsets[1]);
+  object.fechaCreacion = reader.readDateTime(offsets[2]);
+  object.id = reader.readString(offsets[3]);
+  object.nombre = reader.readString(offsets[4]);
+  object.pinHash = reader.readString(offsets[5]);
+  object.rol = _UsuariorolValueEnumMap[reader.readStringOrNull(offsets[6])] ??
       RolUsuario.admin;
   return object;
 }
@@ -157,14 +170,16 @@ P _usuarioDeserializeProp<P>(
     case 0:
       return (reader.readBool(offset)) as P;
     case 1:
-      return (reader.readDateTime(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 2:
-      return (reader.readString(offset)) as P;
+      return (reader.readDateTime(offset)) as P;
     case 3:
       return (reader.readString(offset)) as P;
     case 4:
       return (reader.readString(offset)) as P;
     case 5:
+      return (reader.readString(offset)) as P;
+    case 6:
       return (_UsuariorolValueEnumMap[reader.readStringOrNull(offset)] ??
           RolUsuario.admin) as P;
     default:
@@ -462,6 +477,152 @@ extension UsuarioQueryFilter
       return query.addFilterCondition(FilterCondition.equalTo(
         property: r'activo',
         value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Usuario, Usuario, QAfterFilterCondition> authUidIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'authUid',
+      ));
+    });
+  }
+
+  QueryBuilder<Usuario, Usuario, QAfterFilterCondition> authUidIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'authUid',
+      ));
+    });
+  }
+
+  QueryBuilder<Usuario, Usuario, QAfterFilterCondition> authUidEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'authUid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Usuario, Usuario, QAfterFilterCondition> authUidGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'authUid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Usuario, Usuario, QAfterFilterCondition> authUidLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'authUid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Usuario, Usuario, QAfterFilterCondition> authUidBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'authUid',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Usuario, Usuario, QAfterFilterCondition> authUidStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'authUid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Usuario, Usuario, QAfterFilterCondition> authUidEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'authUid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Usuario, Usuario, QAfterFilterCondition> authUidContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'authUid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Usuario, Usuario, QAfterFilterCondition> authUidMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'authUid',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Usuario, Usuario, QAfterFilterCondition> authUidIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'authUid',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Usuario, Usuario, QAfterFilterCondition> authUidIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'authUid',
+        value: '',
       ));
     });
   }
@@ -1112,6 +1273,18 @@ extension UsuarioQuerySortBy on QueryBuilder<Usuario, Usuario, QSortBy> {
     });
   }
 
+  QueryBuilder<Usuario, Usuario, QAfterSortBy> sortByAuthUid() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'authUid', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Usuario, Usuario, QAfterSortBy> sortByAuthUidDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'authUid', Sort.desc);
+    });
+  }
+
   QueryBuilder<Usuario, Usuario, QAfterSortBy> sortByFechaCreacion() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'fechaCreacion', Sort.asc);
@@ -1184,6 +1357,18 @@ extension UsuarioQuerySortThenBy
   QueryBuilder<Usuario, Usuario, QAfterSortBy> thenByActivoDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'activo', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Usuario, Usuario, QAfterSortBy> thenByAuthUid() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'authUid', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Usuario, Usuario, QAfterSortBy> thenByAuthUidDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'authUid', Sort.desc);
     });
   }
 
@@ -1268,6 +1453,13 @@ extension UsuarioQueryWhereDistinct
     });
   }
 
+  QueryBuilder<Usuario, Usuario, QDistinct> distinctByAuthUid(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'authUid', caseSensitive: caseSensitive);
+    });
+  }
+
   QueryBuilder<Usuario, Usuario, QDistinct> distinctByFechaCreacion() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'fechaCreacion');
@@ -1314,6 +1506,12 @@ extension UsuarioQueryProperty
   QueryBuilder<Usuario, bool, QQueryOperations> activoProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'activo');
+    });
+  }
+
+  QueryBuilder<Usuario, String?, QQueryOperations> authUidProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'authUid');
     });
   }
 

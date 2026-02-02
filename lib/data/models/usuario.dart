@@ -13,6 +13,8 @@ class Usuario {
   @Index(unique: true, replace: true)
   late String id;
 
+  String? authUid;
+
   @Index()
   late String nombre;
 

@@ -247,6 +247,28 @@ class UsuarioRepository {
     }
   }
 
+  /// Sube todos los usuarios locales a Firestore (Forzar Subida)
+  /// Útil cuando se crearon usuarios Offline y se quiere respaldar en la nube.
+  Future<int> subirUsuariosLocales() async {
+    int subidos = 0;
+    try {
+      final isar = await _isarService.isar;
+      final usuarios = await isar.usuarios.where().findAll();
+
+      for (var u in usuarios) {
+        // Usamos SetOptions(merge: true) para no borrar campos que quizás solo existan en nube
+        await _firestore
+            .collection('usuarios')
+            .doc(u.id)
+            .set(_toFirestore(u), SetOptions(merge: true));
+        subidos++;
+      }
+    } catch (e) {
+      print('Error subiendo usuarios locales: $e');
+    }
+    return subidos;
+  }
+
   // Helper para convertir de Firestore a Modelo
   Usuario _fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data() ?? {};
@@ -261,6 +283,7 @@ class UsuarioRepository {
 
     return Usuario()
       ..id = doc.id
+      ..authUid = data['authUid'] as String?
       ..nombre = (data['nombre'] as String?) ?? 'Sin Nombre'
       ..pinHash = (data['pinHash'] as String?) ?? ''
       ..activo = (data['activo'] as bool?) ?? true
@@ -272,6 +295,7 @@ class UsuarioRepository {
 
   Map<String, dynamic> _toFirestore(Usuario u) => {
         'nombre': u.nombre,
+        'authUid': u.authUid,
         'pinHash': u.pinHash,
         'rol': u.rol.name,
         'activo': u.activo,

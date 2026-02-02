@@ -31,9 +31,16 @@ class _ListaDiaScreenState extends State<ListaDiaScreen> {
   void _cargarPrestamos() {
     final user = Provider.of<AuthProvider>(context, listen: false).currentUser;
     if (user != null) {
+      debugPrint(
+          '📅 [ListaDia] Cargando préstamos. Usuario: ${user.nombre}, Rol: ${user.rol.name}');
       final cobradorId = user.rol == RolUsuario.admin ? null : user.id;
+      debugPrint(
+          '🔍 [ListaDia] Filtro aplicado: $_selectedFilter, CobradorID: $cobradorId');
       Provider.of<PrestamoProvider>(context, listen: false)
           .loadPrestamosDelDia(cobradorId, _fechaSeleccionada, _selectedFilter);
+    } else {
+      debugPrint(
+          '⚠️ [ListaDia] No hay usuario logueado en AuthProvider. No se cargan préstamos.');
     }
   }
 
@@ -43,7 +50,7 @@ class _ListaDiaScreenState extends State<ListaDiaScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Cobros del Día'),
+        title: Text('Cobros del Día'),
         actions: [
           const SyncIndicator(),
         ],
