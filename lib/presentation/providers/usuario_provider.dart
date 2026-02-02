@@ -86,7 +86,7 @@ class UsuarioProvider with ChangeNotifier {
         final userCredential =
             await FirebaseAuth.instance.createUserWithEmailAndPassword(
           email: emailTemp,
-          password: '${pin}00', // Firebase pide min 6 chars. Agregamos padding.
+          password: pin, // Ahora son 6 caracteres, cumple requisito Firebase.
         );
 
         authUid = userCredential.user!.uid;
@@ -126,6 +126,35 @@ class UsuarioProvider with ChangeNotifier {
       _error = "Error al guardar el usuario: $e";
       notifyListeners();
       rethrow;
+    }
+  }
+
+  Future<void> editarUsuario(
+      String id, String nombre, String? nuevoPin, RolUsuario rol) async {
+    debugPrint('✏️ [UsuarioProvider] Editando usuario: $nombre');
+    _isLoading = true;
+    notifyListeners();
+
+    try {
+      final usuario = await _usuarioRepository.getUsuario(id);
+      if (usuario == null) throw Exception("Usuario no encontrado");
+
+      usuario.nombre = nombre;
+      usuario.rol = rol;
+
+      if (nuevoPin != null && nuevoPin.isNotEmpty) {
+        usuario.pinHash = sha256.convert(utf8.encode(nuevoPin)).toString();
+      }
+
+      await _usuarioRepository.actualizar(usuario);
+      await loadUsuarios();
+    } catch (e) {
+      debugPrint('❌ [UsuarioProvider] Error al editar usuario: $e');
+      _error = "Error al editar usuario: $e";
+      rethrow;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 

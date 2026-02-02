@@ -173,28 +173,47 @@ class _GestionUsuariosScreenState extends State<GestionUsuariosScreen> {
                           ),
                           trailing: esMismoUsuario
                               ? const Chip(label: Text('Tú'))
-                              : IconButton(
-                                  icon: const Icon(Icons.delete,
-                                      color: Colors.red),
-                                  onPressed: () async {
-                                    final confirmar = await showDialog<bool>(
-                                      context: context,
-                                      builder: (context) =>
-                                          ConfirmarEliminacionDialog(
-                                        titulo: 'Eliminar Usuario',
-                                        contenido:
-                                            '¿Estás seguro de que deseas eliminar a ${usuario.nombre}? Esta acción borrará sus datos permanentemente.',
-                                      ),
-                                    );
+                              : Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      icon: const Icon(Icons.edit,
+                                          color: Colors.blue),
+                                      onPressed: () {
+                                        Navigator.of(context)
+                                            .pushNamed(AppRoutes.crearUsuario,
+                                                arguments: usuario)
+                                            .then((_) {
+                                          usuarioProvider.loadUsuarios();
+                                        });
+                                      },
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.delete,
+                                          color: Colors.red),
+                                      onPressed: () async {
+                                        final confirmar =
+                                            await showDialog<bool>(
+                                          context: context,
+                                          builder: (context) =>
+                                              ConfirmarEliminacionDialog(
+                                            titulo: 'Eliminar Usuario',
+                                            contenido:
+                                                '¿Estás seguro de que deseas eliminar a ${usuario.nombre}? Esta acción borrará sus datos permanentemente.',
+                                          ),
+                                        );
 
-                                    if (confirmar == true) {
-                                      await usuarioProvider.eliminarUsuario(
-                                          usuario.id, currentUser?.id ?? '');
-                                      if (mounted) {
-                                        usuarioProvider.loadUsuarios();
-                                      }
-                                    }
-                                  },
+                                        if (confirmar == true) {
+                                          await usuarioProvider.eliminarUsuario(
+                                              usuario.id,
+                                              currentUser?.id ?? '');
+                                          if (mounted) {
+                                            usuarioProvider.loadUsuarios();
+                                          }
+                                        }
+                                      },
+                                    ),
+                                  ],
                                 ),
                         ),
                       );

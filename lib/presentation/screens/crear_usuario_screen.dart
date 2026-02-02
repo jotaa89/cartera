@@ -19,12 +19,28 @@ class _CrearUsuarioScreenState extends State<CrearUsuarioScreen> {
   RolUsuario _rolSeleccionado = RolUsuario.cobrador;
   bool _isLoading = false;
   bool _obscurePin = true;
+  Usuario? _usuarioEditar;
+  bool _isInit = true;
 
   @override
   void dispose() {
     _nombreController.dispose();
     _pinController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_isInit) {
+      final args = ModalRoute.of(context)?.settings.arguments;
+      if (args is Usuario) {
+        _usuarioEditar = args;
+        _nombreController.text = args.nombre;
+        _rolSeleccionado = args.rol;
+      }
+      _isInit = false;
+    }
   }
 
   Future<void> _guardarUsuario() async {
@@ -34,15 +50,28 @@ class _CrearUsuarioScreenState extends State<CrearUsuarioScreen> {
 
     try {
       final provider = Provider.of<UsuarioProvider>(context, listen: false);
-      await provider.crearUsuario(
-        _nombreController.text.trim(),
-        _pinController.text.trim(),
-        _rolSeleccionado,
-      );
+
+      if (_usuarioEditar != null) {
+        await provider.editarUsuario(
+          _usuarioEditar!.id,
+          _nombreController.text.trim(),
+          _pinController.text.trim(), // Puede estar vacío
+          _rolSeleccionado,
+        );
+      } else {
+        await provider.crearUsuario(
+          _nombreController.text.trim(),
+          _pinController.text.trim(),
+          _rolSeleccionado,
+        );
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Usuario creado exitosamente')),
+          SnackBar(
+              content: Text(_usuarioEditar != null
+                  ? 'Usuario actualizado'
+                  : 'Usuario creado exitosamente')),
         );
         Navigator.of(context).pop();
       }
@@ -52,7 +81,7 @@ class _CrearUsuarioScreenState extends State<CrearUsuarioScreen> {
       }
     } catch (e) {
       if (mounted) {
-        _mostrarError('Error al crear usuario: $e');
+        _mostrarError('Error al guardar usuario: $e');
       }
     } finally {
       if (mounted) {
@@ -81,7 +110,8 @@ class _CrearUsuarioScreenState extends State<CrearUsuarioScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Crear Usuario'),
+        title:
+            Text(_usuarioEditar != null ? 'Editar Usuario' : 'Crear Usuario'),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
@@ -112,7 +142,9 @@ class _CrearUsuarioScreenState extends State<CrearUsuarioScreen> {
               TextFormField(
                 controller: _pinController,
                 decoration: InputDecoration(
-                  labelText: 'PIN de Acceso (4 dígitos)',
+                  labelText: _usuarioEditar != null
+                      ? 'Nuevo PIN (Opcional)'
+                      : 'PIN de Acceso (6 dígitos)',
                   prefixIcon: const Icon(Icons.lock),
                   border: const OutlineInputBorder(),
                   suffixIcon: IconButton(
@@ -126,14 +158,18 @@ class _CrearUsuarioScreenState extends State<CrearUsuarioScreen> {
                 ),
                 keyboardType: TextInputType.number,
                 obscureText: _obscurePin,
-                maxLength: 4,
+                maxLength: 6,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'El PIN es obligatorio';
+                  if (_usuarioEditar == null) {
+                    // Modo Crear: Obligatorio
+                    if (value == null || value.isEmpty) {
+                      return 'El PIN es obligatorio';
+                    }
                   }
-                  if (value.length != 4) {
-                    return 'El PIN debe tener 4 dígitos';
+                  // Validación de longitud si se ingresó algo
+                  if (value != null && value.isNotEmpty && value.length != 6) {
+                    return 'El PIN debe tener 6 dígitos';
                   }
                   return null;
                 },
@@ -173,7 +209,9 @@ class _CrearUsuarioScreenState extends State<CrearUsuarioScreen> {
                           color: Colors.white,
                         ),
                       )
-                    : const Text('GUARDAR USUARIO'),
+                    : Text(_usuarioEditar != null
+                        ? 'ACTUALIZAR USUARIO'
+                        : 'GUARDAR USUARIO'),
               ),
             ],
           ),

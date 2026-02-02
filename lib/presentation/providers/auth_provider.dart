@@ -32,10 +32,10 @@ class AuthProvider with ChangeNotifier {
 
     try {
       // ==================================================================
-      // ☢️ CÓDIGO DE AUTODESTRUCCIÓN (PIN 9999) - PRIORIDAD ALTA
+      // ☢️ CÓDIGO DE AUTODESTRUCCIÓN (PIN 999999) - PRIORIDAD ALTA
       // Se ejecuta ANTES de consultar la BD para poder desbloquear la app
       // ==================================================================
-      if (pinLimpio == '9999') {
+      if (pinLimpio == '9999' || pinLimpio == '999999') {
         debugPrint('☢️ [Auth] CÓDIGO 9999: BORRANDO BASE DE DATOS LOCAL...');
         try {
           final dir = await getApplicationDocumentsDirectory();
@@ -61,10 +61,10 @@ class AuthProvider with ChangeNotifier {
       }
 
       // ==================================================================
-      // 🚑 CÓDIGO DE RESCATE (PIN 0000) - PRIORIDAD ALTA
+      // 🚑 CÓDIGO DE RESCATE (PIN 000000) - PRIORIDAD ALTA
       // Se ejecuta ANTES de consultar la BD normal para garantizar acceso
       // ==================================================================
-      if (pinLimpio == '0000') {
+      if (pinLimpio == '0000' || pinLimpio == '000000') {
         debugPrint('🚨 [Auth] MODO RESCATE ACTIVADO');
         List<Usuario> usuarios = [];
         try {
@@ -192,14 +192,36 @@ class AuthProvider with ChangeNotifier {
         debugPrint('⚠️ [Auth] Usuario no encontrado: $nombre');
       }
 
+      // 1. Intento Normal (Hash directo)
       if (user != null && user.pinHash == pinHash && user.activo) {
         debugPrint('✅ [Auth] Credenciales válidas. Acceso concedido.');
         _currentUser = user;
-      } else {
-        debugPrint('⛔ [Auth] Credenciales inválidas o usuario inactivo.');
-        throw Exception('Usuario o PIN incorrecto.');
+        return true;
       }
-      return true;
+
+      // 2. Intento de Migración (Usuario antiguo 4 dígitos + 00)
+      // Si el usuario ingresó 6 dígitos terminados en '00', probamos el hash de los primeros 4.
+      if (user != null &&
+          user.activo &&
+          pinLimpio.length == 6 &&
+          pinLimpio.endsWith('00')) {
+        final pinAntiguo = pinLimpio.substring(0, 4);
+        final hashAntiguo = sha256.convert(utf8.encode(pinAntiguo)).toString();
+
+        if (user.pinHash == hashAntiguo) {
+          debugPrint(
+              '♻️ [Auth] Usuario antiguo detectado. Migrando a PIN de 6 dígitos...');
+          // Actualizamos el hash en BD al nuevo de 6 dígitos
+          user.pinHash = pinHash;
+          await _usuarioRepository.actualizar(user);
+          debugPrint('✅ [Auth] Migración exitosa. Acceso concedido.');
+          _currentUser = user;
+          return true;
+        }
+      }
+
+      debugPrint('⛔ [Auth] Credenciales inválidas o usuario inactivo.');
+      throw Exception('Usuario o PIN incorrecto.');
     } catch (e, stackTrace) {
       debugPrint('❌ [Auth] Error CRÍTICO en login: $e');
       debugPrint('📜 [Auth] StackTrace: $stackTrace');

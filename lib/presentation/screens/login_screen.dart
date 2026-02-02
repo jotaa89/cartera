@@ -23,11 +23,11 @@ class _LoginScreenState extends State<LoginScreen> {
         });
       }
     } else {
-      if (_pin.length < 4) {
+      if (_pin.length < 6) {
         setState(() {
           _pin += value;
         });
-        if (_pin.length == 4) {
+        if (_pin.length == 6) {
           _attemptLogin();
         }
       }
@@ -125,7 +125,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           // Indicador de PIN (Puntos)
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
-                            children: List.generate(4, (index) {
+                            children: List.generate(6, (index) {
                               return Container(
                                 margin: const EdgeInsets.all(8),
                                 width: 16,
